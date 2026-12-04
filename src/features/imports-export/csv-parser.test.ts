@@ -1,4 +1,6 @@
+import type { ColumnMapping } from '@/features/imports-export/csv-parser';
 import { autoDetectColumnMapping, csvHeaderSignature, mapRows, parseCSV } from '@/features/imports-export/csv-parser';
+import { createTestDb } from '@/test-utils/sqlite-db';
 
 describe('parseCSV', () => {
   it('keeps quoted multiline fields in the same row', () => {
@@ -125,5 +127,18 @@ describe('csvHeaderSignature', () => {
     expect(csvHeaderSignature([' Date', 'AMOUNT '])).toBe(csvHeaderSignature(['date', 'amount']));
     expect(csvHeaderSignature(['amount', 'date'])).not.toBe(csvHeaderSignature(['date', 'amount']));
     expect(csvHeaderSignature(['note|memo'])).not.toBe(csvHeaderSignature(['note', 'memo']));
+  });
+});
+
+describe('transactions column coverage', () => {
+  // A new transactions column fails here until it is mapped from CSV or listed as not imported.
+  const MAPPED: Record<string, keyof ColumnMapping> = { date: 'date', amount: 'amount', currency: 'currency', note: 'note', type: 'type', category_id: 'category', account_id: 'account' };
+  const NOT_FROM_CSV = ['id', 'baseAmount', 'baseCurrency', 'created_at', 'updated_at', 'merchant_name', 'merchant_logo_slug', 'location', 'transfer_id', 'is_adjustment'];
+
+  it('maps or explicitly skips every transactions column', async () => {
+    const db = await createTestDb();
+    const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(transactions)');
+    expect(columns.map((c) => c.name).sort()).toEqual([...Object.keys(MAPPED), ...NOT_FROM_CSV].sort());
+    expect(Object.keys(autoDetectColumnMapping([[]]))).toEqual(expect.arrayContaining(Object.values(MAPPED)));
   });
 });

@@ -165,6 +165,7 @@ App startup happens in `src/app/_layout.tsx`, where the app initializes SQLite, 
 - `.docs/features.md`
 - `.docs/testing.md`
 - `.docs/release.md`
+- `AGENTS.md`
 
 ## Inspiration
 

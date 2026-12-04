@@ -28,6 +28,7 @@ Scripts are in `package.json` (`test`, `test:ci`, `e2e-test`, `verify`). `pnpm e
 - Run targeted tests after meaningful edits
 - Prefer `pnpm verify` before wrapping larger tasks
 - If onboarding, navigation, or critical app flows change, assess whether Maestro coverage should also change
+- Verify UI changes in the browser via the `spendwise-web` config in `.claude/launch.json` (Expo web, port 8081). A "createSyncAccessHandle … already has the database file open" error means another 8081 tab holds the web SQLite file; close it, or use `127.0.0.1:8081` for separate storage
 
 ## Suggested Priorities
 

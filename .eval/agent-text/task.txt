@@ -1,8 +1,0 @@
-Add category archiving to Spendwise, the way accounts can already be archived.
-
-- A user can archive a category from the category's screens, and can see archived categories somewhere in the app and unarchive them.
-- Archived categories disappear from the categories list and from category pickers. Their existing transactions keep their category.
-- Expose `archiveCategory(db, id)`, `unarchiveCategory(db, id)` and `getArchivedCategories(db)` from `src/features/categories/queries.ts`, and make `getCategories(db)` return only active categories.
-- Archived state must survive the app's data flows the way other category fields do.
-
-Dependencies are already installed: do not run `pnpm install`. Do not start a dev server or open a browser. Do not commit; leave your changes in the working tree.

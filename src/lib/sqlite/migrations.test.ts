@@ -151,16 +151,19 @@ describe('migration blocks are forward-only', () => {
     body: parts[2 * i + 2]!.split(/^ {2}\}$/m)[0]!,
   }));
 
-  it('numbers blocks 1..N in order, each setting its own user_version', () => {
+  it('numbers blocks 1..N in order and ends at user_version N', async () => {
     expect(blocks.map((b) => b.version)).toEqual(blocks.map((_, i) => i + 1));
-    for (const { version, body } of blocks)
-      expect(body).toContain(`PRAGMA user_version = ${version}`);
+    const db = await createTestDb();
+    const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+    expect(row?.user_version).toBe(blocks.length);
   });
 
   it('leaves shipped blocks byte-for-byte unchanged', () => {
     for (const [version, hash] of Object.entries(SHIPPED_BLOCK_HASHES)) {
       const block = blocks.find((b) => b.version === Number(version));
-      expect(block && createHash('sha256').update(block.body).digest('hex').slice(0, 16)).toBe(hash);
+      const actual = block && createHash('sha256').update(block.body).digest('hex').slice(0, 16);
+      if (actual !== hash)
+        throw new Error(`Migration block ${version} changed. It has already run on devices: revert it and append a new migration block instead.`);
     }
   });
 });

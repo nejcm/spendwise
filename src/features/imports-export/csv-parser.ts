@@ -71,6 +71,8 @@ export type ColumnMapping = {
   fallbackCurrency: number | null; // column index containing the fallback currency when row currency is unsupported
 };
 
+export const COLUMN_FIELDS: (keyof ColumnMapping)[] = ['date', 'amount', 'currency', 'note', 'type', 'category', 'account'];
+
 export type ParsedRow = {
   date: string;
   amount: number; // cents, positive = income or incoming transfer, negative = expense or outgoing transfer

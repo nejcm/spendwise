@@ -1,4 +1,9 @@
-import { autoDetectColumnMapping, csvHeaderSignature, mapRows, parseCSV } from '@/features/imports-export/csv-parser';
+import type { Account } from '@/features/accounts/types';
+import type { Category } from '@/features/categories/types';
+import type { ColumnMapping } from '@/features/imports-export/csv-parser';
+import { autoDetectColumnMapping, COLUMN_FIELDS, csvHeaderSignature, mapRows, parseCSV } from '@/features/imports-export/csv-parser';
+import { importRowToTransaction } from '@/features/imports-export/helpers';
+import { createTestDb } from '@/test-utils/sqlite-db';
 
 describe('parseCSV', () => {
   it('keeps quoted multiline fields in the same row', () => {
@@ -125,5 +130,38 @@ describe('csvHeaderSignature', () => {
     expect(csvHeaderSignature([' Date', 'AMOUNT '])).toBe(csvHeaderSignature(['date', 'amount']));
     expect(csvHeaderSignature(['amount', 'date'])).not.toBe(csvHeaderSignature(['date', 'amount']));
     expect(csvHeaderSignature(['note|memo'])).not.toBe(csvHeaderSignature(['note', 'memo']));
+  });
+});
+
+describe('transactions column coverage', () => {
+  const ACCOUNTS: Account[] = ['Checking', 'Savings'].map((name, i) => ({ id: `acc_${i}`, name, description: null, type: 'checking', currency: 'EUR', icon: null, color: null, is_archived: 0, sort_order: 0, created_at: 0, updated_at: 0 }));
+  const CATEGORIES: Category[] = ['Food', 'Travel'].map((name, i) => ({ id: `cat_${i}`, name, icon: null, color: '#000000', kind: 'expense', budget: null, sort_order: 0, created_at: 0 }));
+  // A new transactions column fails here until it is imported from CSV or listed as not imported.
+  const MAPPED: Record<string, { field: keyof ColumnMapping; header: string; cell: string; imported: unknown }> = {
+    date: { field: 'date', header: 'Date', cell: '2024-03-15', imported: Date.UTC(2024, 2, 15) / 1000 },
+    amount: { field: 'amount', header: 'Amount', cell: '12.34', imported: 12.34 },
+    currency: { field: 'currency', header: 'Currency', cell: 'GBP', imported: 'GBP' },
+    note: { field: 'note', header: 'Note', cell: 'csv-note', imported: 'csv-note' },
+    type: { field: 'type', header: 'Type', cell: 'expense', imported: 'expense' },
+    category_id: { field: 'category', header: 'Category', cell: 'Travel', imported: 'cat_1' },
+    account_id: { field: 'account', header: 'Account', cell: 'Savings', imported: 'acc_1' },
+  };
+  const NOT_FROM_CSV = ['id', 'baseAmount', 'baseCurrency', 'created_at', 'updated_at', 'merchant_name', 'merchant_logo_slug', 'location', 'transfer_id', 'is_adjustment'];
+
+  it('maps or explicitly skips every transactions column', async () => {
+    const db = await createTestDb();
+    const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(transactions)');
+    expect(columns.map((c) => c.name).sort()).toEqual([...Object.keys(MAPPED), ...NOT_FROM_CSV].sort());
+    expect(Object.values(MAPPED).map((m) => m.field).sort()).toEqual([...COLUMN_FIELDS].sort());
+  });
+
+  it('auto-detects and imports each mapped column from its header', () => {
+    const entries = Object.entries(MAPPED);
+    const csv = [entries.map(([, m]) => m.header), entries.map(([, m]) => m.cell)];
+    const mapping = autoDetectColumnMapping(csv);
+    const { rows } = mapRows(csv, mapping, true);
+    const tx = importRowToTransaction(rows[0], ACCOUNTS, CATEGORIES, 'EUR');
+    expect(entries.map(([column, m]) => ({ column, detected: mapping[m.field], imported: tx[column as keyof typeof tx] })))
+      .toEqual(entries.map(([column, m], i) => ({ column, detected: i, imported: m.imported })));
   });
 });

@@ -1,3 +1,4 @@
+import type { Transaction } from '@/features/transactions/types';
 import { exportBackup, importBackup, restoreBackup, validateBackup } from '@/features/imports-export/backup';
 import { deleteTransaction, getTransactionById } from '@/features/transactions/queries';
 import { getAppState, setCurrency } from '@/lib/store/store';
@@ -262,5 +263,51 @@ describe('backup v5', () => {
 
     expect(getAppState().currency).toBe('USD');
     expect(await db.getAllAsync('SELECT id, baseCurrency FROM transactions')).toEqual([{ id: 't1', baseCurrency: 'USD' }]);
+  });
+});
+
+describe('backup covers every transactions column', () => {
+  const FIXED: Record<string, string | number> = { id: 'txn_all', account_id: 'acc_1', category_id: 'cat_1', type: 'expense', currency: 'USD', baseCurrency: 'EUR', is_adjustment: 1 };
+
+  async function sourceWithEveryColumnSet() {
+    const db = await createTestDb();
+    await seedBase(db);
+    const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; dflt_value: string | null }>('PRAGMA table_info(transactions)');
+    const values = columns.map(({ name, type }) => FIXED[name] ?? (/CHAR|CLOB|TEXT/i.test(type) ? `${name}-value` : 7));
+    await db.runAsync(
+      `INSERT INTO transactions (${columns.map((c) => c.name).join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
+      values,
+    );
+    return { db, columns };
+  }
+
+  // A new column fails here until it round-trips and this list is updated; bump the version alongside it.
+  it('round-trips each column under the current backup version', async () => {
+    const { db, columns } = await sourceWithEveryColumnSet();
+    const backup = validateBackup(JSON.parse(JSON.stringify(await exportBackup(db as any))));
+    expect({ version: backup.version, columns: columns.map((c) => c.name).sort() }).toEqual({
+      version: 5,
+      columns: ['id', 'account_id', 'category_id', 'type', 'amount', 'currency', 'baseAmount', 'baseCurrency', 'date', 'note', 'created_at', 'updated_at', 'merchant_name', 'location', 'merchant_logo_slug', 'transfer_id', 'is_adjustment'].sort(),
+    });
+
+    const restored = await createTestDb();
+    await importBackup(restored as any, backup);
+    expect(await restored.getFirstAsync('SELECT * FROM transactions')).toEqual(await db.getFirstAsync('SELECT * FROM transactions'));
+  });
+
+  // Defaulted columns from the first schema, present in every backup.
+  const IN_EVERY_BACKUP = ['currency', 'baseAmount', 'baseCurrency', 'created_at', 'updated_at'];
+
+  it('restores an older backup that lacks any nullable or defaulted column', async () => {
+    const { db, columns } = await sourceWithEveryColumnSet();
+    const backup = await exportBackup(db as any);
+    const source = await db.getFirstAsync<Record<string, unknown>>('SELECT * FROM transactions');
+    for (const { name, dflt_value } of columns.filter((c) => (!c.notnull || c.dflt_value !== null) && !IN_EVERY_BACKUP.includes(c.name))) {
+      const old = { ...backup, version: backup.version - 1, transactions: backup.transactions.map(({ [name as keyof Transaction]: _omit, ...rest }) => rest) };
+      const restored = await createTestDb();
+      await importBackup(restored as any, validateBackup(JSON.parse(JSON.stringify(old))));
+      const fallback = dflt_value === null ? null : (await restored.getFirstAsync<{ v: unknown }>(`SELECT ${dflt_value} AS v`))!.v;
+      expect({ name, row: await restored.getFirstAsync('SELECT * FROM transactions') }).toEqual({ name, row: { ...source, [name]: fallback } });
+    }
   });
 });

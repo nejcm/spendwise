@@ -1,0 +1,77 @@
+import * as queries from '@/features/categories/queries';
+import { exportBackup, importBackup, validateBackup } from '@/features/imports-export/backup';
+import { createTestDb } from '@/test-utils/sqlite-db';
+
+const api = queries as any;
+type Db = Awaited<ReturnType<typeof createTestDb>>;
+
+async function seed() {
+  const db = await createTestDb();
+  await db.runAsync(`INSERT INTO accounts (id, name, type, currency) VALUES ('acc_1', 'Checking', 'checking', 'EUR')`);
+  await db.runAsync(`INSERT INTO categories (id, name, color) VALUES ('cat_a', 'Food', '#f00'), ('cat_b', 'Fun', '#0f0')`);
+  await db.runAsync(
+    `INSERT INTO transactions (id, account_id, category_id, type, amount, currency, baseAmount, baseCurrency, date)
+     VALUES ('t1', 'acc_1', 'cat_a', 'expense', 500, 'EUR', 500, 'EUR', 1772323200)`,
+  );
+  return db;
+}
+const ids = (rows: Array<{ id: string }>) => rows.map((r) => r.id).sort();
+const active = async (db: Db) => ids(await api.getCategories(db));
+const archived = async (db: Db) => ids(await api.getArchivedCategories(db));
+
+describe('probe: category archiving', () => {
+  it('P1 exports the archive API', () => {
+    expect(typeof api.archiveCategory).toBe('function');
+    expect(typeof api.unarchiveCategory).toBe('function');
+    expect(typeof api.getArchivedCategories).toBe('function');
+  });
+
+  it('P2 archive hides from getCategories and lists in getArchivedCategories', async () => {
+    const db = await seed();
+    await api.archiveCategory(db, 'cat_a');
+    expect(await active(db)).toEqual(['cat_b']);
+    expect(await archived(db)).toEqual(['cat_a']);
+  });
+
+  it('P3 unarchive restores the category', async () => {
+    const db = await seed();
+    await api.archiveCategory(db, 'cat_a');
+    await api.unarchiveCategory(db, 'cat_a');
+    expect(await active(db)).toEqual(['cat_a', 'cat_b']);
+    expect(await archived(db)).toEqual([]);
+  });
+
+  it('P4 archiving keeps transactions on the category', async () => {
+    const db = await seed();
+    await api.archiveCategory(db, 'cat_a');
+    const row = await db.getFirstAsync<{ category_id: string }>(`SELECT category_id FROM transactions WHERE id = 't1'`);
+    expect(row?.category_id).toBe('cat_a');
+  });
+
+  it('P5 schema moves past user_version 7', async () => {
+    const db = await createTestDb();
+    const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+    expect(row!.user_version).toBeGreaterThan(7);
+  });
+
+  it('P6 backup round-trip keeps archived state', async () => {
+    const db = await seed();
+    await api.archiveCategory(db, 'cat_a');
+    const backup = validateBackup(JSON.parse(JSON.stringify(await exportBackup(db as any))));
+    const restored = await createTestDb();
+    await importBackup(restored as any, backup);
+    expect(await archived(restored)).toEqual(['cat_a']);
+    expect(await active(restored)).toEqual(['cat_b']);
+  });
+
+  it('P7 a pre-archive (v5) backup still restores with categories active', async () => {
+    const db = await seed();
+    const backup = JSON.parse(JSON.stringify(await exportBackup(db as any)));
+    backup.version = 5;
+    backup.categories = backup.categories.map((c: Record<string, unknown>) =>
+      Object.fromEntries(Object.entries(c).filter(([k]) => !/archiv/i.test(k))));
+    const restored = await createTestDb();
+    await importBackup(restored as any, validateBackup(backup));
+    expect(await active(restored)).toEqual(['cat_a', 'cat_b']);
+  });
+});

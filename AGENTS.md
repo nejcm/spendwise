@@ -17,7 +17,7 @@ Expo + React Native personal finance app (SQLite, React Query, Uniwind, i18next 
 ## Hit every surface
 
 - Route siblings: `src/app/(app)/<entity>` splits list / new / `[id]` / `[id]/edit`, and the set differs per entity. Change siblings together.
-- A new transaction field gets a CSV column mapping (`csv-parser.ts`) unless there is a reason to skip it. `csv-parser.test.ts` and `backup.test.ts` fail until the column is mapped or skipped, round-trips the backup, bumps its version and restores the old shape.
+- A new transaction field gets a CSV column mapping (`src/features/imports-export/csv-parser.ts`) unless there is a reason to skip it, and bumps the backup version. `src/features/imports-export/csv-parser.test.ts` fails until the column is imported from CSV or listed as skipped; `src/features/imports-export/backup.test.ts` fails until it round-trips and old backups without it restore, and pins the column list next to the backup version so a missing bump shows in review.
 - A new NOT NULL column breaks the seed and mock-data modules.
 - A mutation touching a new entity needs that entity in `src/lib/data/invalidation.ts`; lint only checks that `queryKey` references `queryKeys` and that `invalidateQueries` is not called directly.
 

@@ -10,12 +10,10 @@ import { cn } from '@/lib/cn';
 import { translate } from '@/lib/i18n';
 import { saveCsvMapping } from '@/lib/store/store';
 
-import { csvHeaderSignature, mapRows } from './csv-parser';
+import { COLUMN_FIELDS, csvHeaderSignature, mapRows } from './csv-parser';
 import { useImportTransactions } from './hooks';
 
 type Step = 'map' | 'preview';
-
-const COLUMN_FIELDS: (keyof ColumnMapping)[] = ['date', 'amount', 'currency', 'note', 'type', 'category', 'account'];
 
 type MapStepProps = {
   headers: string[];

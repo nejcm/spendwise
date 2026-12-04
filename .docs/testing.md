@@ -6,18 +6,7 @@
 - **React Native Testing Library** for rendering and interaction tests
 - **Maestro** for mobile flow automation
 
-## Commands
-
-```bash
-pnpm test
-pnpm test:watch
-pnpm test:ci
-pnpm install-maestro
-pnpm e2e-test
-pnpm verify
-```
-
-`pnpm e2e-test` assumes Maestro is installed and currently targets the development app id from `package.json`.
+Scripts are in `package.json` (`test`, `test:ci`, `e2e-test`, `verify`). `pnpm e2e-test` needs Maestro (`pnpm install-maestro`) and targets the development app id.
 
 ## What To Cover
 
@@ -39,6 +28,7 @@ pnpm verify
 - Run targeted tests after meaningful edits
 - Prefer `pnpm verify` before wrapping larger tasks
 - If onboarding, navigation, or critical app flows change, assess whether Maestro coverage should also change
+- Verify UI changes in the browser via the `spendwise-web` config in `.claude/launch.json` (Expo web, port 8081). A "createSyncAccessHandle … already has the database file open" error means another 8081 tab holds the web SQLite file; close it, or use `127.0.0.1:8081` for separate storage
 
 ## Suggested Priorities
 

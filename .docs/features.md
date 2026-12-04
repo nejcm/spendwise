@@ -1,41 +1,6 @@
 # Features
 
-## Route Map
-
-### Primary App Routes
-
-- `src/app/(app)/index.tsx`: home dashboard
-- `src/app/(app)/transactions.tsx`: transaction list and seeded drill-down destination
-- `src/app/(app)/categories.tsx`: category management
-- `src/app/(app)/stats.tsx`: Insights (Overview, Calendar, Budget tabs)
-- `src/app/(app)/settings.tsx`: settings landing page
-- `src/app/(app)/accounts.tsx`: accounts list
-- `src/app/(app)/ai.tsx`: AI assistant
-
-### Secondary Routes
-
-- `src/app/onboarding.tsx`
-- `src/app/(app)/accounts/new.tsx`
-- `src/app/(app)/accounts/[id].tsx`
-- `src/app/(app)/accounts/[id]/edit.tsx`
-- `src/app/(app)/categories/new.tsx`
-- `src/app/(app)/categories/[id].tsx`
-- `src/app/(app)/categories/[id]/edit.tsx`
-- `src/app/(app)/transactions/new.tsx`
-- `src/app/(app)/transactions/[id].tsx`
-- `src/app/(app)/scheduled/index.tsx`
-- `src/app/(app)/scheduled/new.tsx`
-- `src/app/(app)/scheduled/[id].tsx`
-- `src/app/(app)/settings/profile.tsx`
-- `src/app/(app)/settings/general.tsx`
-- `src/app/(app)/settings/appearance.tsx`
-- `src/app/(app)/settings/formatting.tsx`
-- `src/app/(app)/settings/import-export.tsx`
-- `src/app/(app)/settings/notifications.tsx`
-- `src/app/(app)/settings/security.tsx`
-- `src/app/(app)/settings/ai.tsx`
-- `src/app/(app)/settings/privacy.tsx`
-- `src/app/(app)/settings/terms.tsx`
+Routes are the files under `src/app`; `src/app/(app)` holds the signed-in screens.
 
 ## Feature Modules
 

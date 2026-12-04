@@ -5,7 +5,7 @@ Thanks for helping improve Spendwise. This project uses a **proprietary license*
 ## Before you code
 
 - For **large or risky changes** (new features, schema or architecture shifts), open an issue or draft PR first so direction and scope stay aligned.
-- Read [`AGENTS.md`](AGENTS.md) for stack conventions, folder layout, and rules agents and contributors follow.
+- Read [`AGENTS.md`](AGENTS.md) for product contracts and the surfaces a change must reach, [`.docs/architecture.md`](.docs/architecture.md) for stack conventions and folder layout, and [`CONTEXT.md`](CONTEXT.md) for domain terms.
 
 ## Development setup
 

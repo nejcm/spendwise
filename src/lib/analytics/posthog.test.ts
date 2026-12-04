@@ -117,3 +117,30 @@ describe('analytics gating', () => {
     expect(mockPostHog).not.toHaveBeenCalled();
   });
 });
+
+describe('captureError payload', () => {
+  it('sends only allowlisted context keys and no exception message', () => {
+    const instance = fakeClient();
+    mockPostHog.mockReturnValue(instance);
+    const { captureError } = load();
+    const error = new TypeError('Lunch at Cafe Rosa: 12.00 EUR');
+    error.stack = 'TypeError: Lunch at Cafe Rosa: 12.00 EUR\n    at save (app.js:1:2)';
+    const context = { context: 'transactions', amount: 1200, note: 'Cafe Rosa' };
+
+    captureError(error, context);
+
+    const [sent, properties] = instance.captureException.mock.calls[0]!;
+    expect(properties).toEqual({ context: 'transactions' });
+    expect(sent).toBeInstanceOf(Error);
+    expect(sent).toMatchObject({ name: 'TypeError', message: 'TypeError', stack: 'TypeError: TypeError\n    at save (app.js:1:2)' });
+    expect(JSON.stringify([sent.message, sent.stack, properties])).not.toMatch(/Rosa|12\.00|1200/);
+  });
+
+  it('keeps a constant-style error code as the message', () => {
+    const instance = fakeClient();
+    mockPostHog.mockReturnValue(instance);
+    const { captureError } = load();
+    captureError(Object.assign(new Error('rate fetch failed for 12.00'), { code: 'ERR_NETWORK' }));
+    expect(instance.captureException.mock.calls[0]![0]).toMatchObject({ message: 'ERR_NETWORK' });
+  });
+});

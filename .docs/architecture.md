@@ -32,53 +32,13 @@ The provider tree then mounts the background workers and gates:
 
 ### SQLite
 
-SQLite is the source of truth for core finance entities:
-
-- `accounts`
-- `categories`
-- `transactions`
-- `transaction_tags` — free-form tags, `NOCASE` per transaction; rows go with their transaction via `ON DELETE CASCADE`
-- `recurring_rules`
-- `recurring_rule_runs`
-- `currency_rates`
-
-Plus `_meta`, an internal bookkeeping table. Schema and migrations live in `src/lib/sqlite`.
+SQLite is the source of truth for core finance entities. Schema and migrations live in `src/lib/sqlite/migrations.ts`.
 
 Foreign keys are enforced per connection: `migrateDb` runs `PRAGMA foreign_keys = ON`, and any future connection must set it too, or tag cascades silently stop.
 
 ### React Query
 
-Feature data modules expose `useQuery` / `useMutation` hooks backed by SQLite. Each feature is split into three files:
-
-- **`queries.ts`** — exported pure `async function(db, ...)` functions. No React imports. Testable directly with in-memory SQLite.
-- **`hooks.ts`** — thin React Query wrappers that call `useSQLiteContext()`, reference `queryKeys`, call `invalidateFor()`, and delegate to `queries.ts`.
-- **`api.ts`** — re-exports everything from `hooks.ts` and `queries.ts` for backward compatibility.
-
-#### Centralized Data Utilities (`src/lib/data/`)
-
-| File | Purpose |
-|------|---------|
-| `query-keys.ts` | Single source of truth for all React Query cache keys. Import `queryKeys` instead of defining local key objects. |
-| `invalidation.ts` | Entity-based invalidation rules. Call `invalidateFor(queryClient, 'transaction')` instead of manually listing query key arrays. |
-| `money.ts` | Shared money helpers: `parseToCents`. Cents conversion and currency formatting live in `src/features/formatting/helpers.ts`. |
-| `index.ts` | Barrel re-export of the above three modules. |
-
-Example mutation using the new patterns:
-
-```typescript
-// Before
-onSuccess: () => {
-  queryClient.invalidateQueries({ queryKey: ['transactions'] });
-  queryClient.invalidateQueries({ queryKey: ['accounts', 'balance'] });
-  queryClient.invalidateQueries({ queryKey: ['insights'] });
-  // ...3 more
-}
-
-// After
-onSuccess: () => {
-  invalidateFor(queryClient, 'transaction');
-}
-```
+Each feature splits data access into `queries.ts` (plain `async (db, ...)` functions, testable against in-memory SQLite), `hooks.ts` (React Query wrappers) and `api.ts` (re-export barrel). Cache keys come from `queryKeys` (`src/lib/data/query-keys.ts`) and invalidation from `invalidateFor` (`src/lib/data/invalidation.ts`); ESLint enforces both.
 
 ### Zustand + MMKV
 
@@ -110,19 +70,7 @@ Do not move transactional finance records into Zustand.
 
 ## Feature Layout
 
-The codebase is feature-first. Typical feature folders contain:
-
-- screen components
-- shared feature components
-- `queries.ts` — pure SQLite query functions (testable without React)
-- `hooks.ts` — React Query hooks wrapping `queries.ts`
-- `api.ts` — backward-compat barrel re-exporting `hooks.ts` + `queries.ts`
-- `types.ts`
-- focused helpers
-
-Keep feature logic close to the feature unless it is broadly reusable.
-
-For new data access code: add query functions to `queries.ts`, add hooks to `hooks.ts`, use `queryKeys` from `@/lib/data/query-keys`, and call `invalidateFor` from `@/lib/data/invalidation`.
+The codebase is feature-first: screens, components, the data trio above, `types.ts` and helpers live together in `src/features/<feature>`. Keep feature logic there unless it is broadly reusable.
 
 ## Styling
 

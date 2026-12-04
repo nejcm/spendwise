@@ -12,12 +12,12 @@ Expo + React Native personal finance app (SQLite, React Query, Uniwind, i18next 
 - Financial data never leaves the device. `captureError` drops exception messages and unlisted context keys; never pass amounts, names, merchants or notes to PostHog.
 - AI is bring-your-own-key. No key, no request. Never add a default or fallback key, never route AI traffic through a Spendwise-owned endpoint.
 - A failed rate fetch degrades to the last cached rate in `currency_rates`, never to a blank screen or a thrown error.
-- Anything that toggles ships its un-toggle in the same change, tested: archive and unarchive, app lock off clears the gate, each notification toggle off cancels already-scheduled notifications, AI disable hides the surface and the key, auto-backup off. Import has no undo, so say so in the UI before the write.
+- Anything that toggles ships its un-toggle in the same change, tested: archive and unarchive, app lock off clears the gate, AI disable hides the surface and the key, auto-backup off. Import has no undo, so say so in the UI before the write.
 
 ## Hit every surface
 
 - Route siblings: `src/app/(app)/<entity>` splits list / new / `[id]` / `[id]/edit`, and the set differs per entity. Change siblings together.
-- A new transaction field means CSV column mapping *and* the backup JSON round-trip (`src/features/imports-export`). Bump the backup version and handle the old shape on restore.
+- A new transaction field gets a CSV column mapping (`csv-parser.ts`) unless there is a reason to skip it. `csv-parser.test.ts` and `backup.test.ts` fail until the column is mapped or skipped, round-trips the backup, bumps its version and restores the old shape.
 - A new NOT NULL column breaks the seed and mock-data modules.
 - A mutation touching a new entity needs that entity in `src/lib/data/invalidation.ts`; lint only checks that `queryKey` references `queryKeys` and that `invalidateQueries` is not called directly.
 

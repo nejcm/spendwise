@@ -9,6 +9,27 @@ import testingLibrary from 'eslint-plugin-testing-library';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const RESTRICTED_IMPORT_PATHS = [
+  { name: 'tailwind-variants', importNames: ['cn', 'tv'], message: 'Use @/lib/cn (merge config knows the custom tokens).' },
+  { name: 'tailwind-merge', message: 'Use cn from @/lib/cn.' },
+];
+const DESTRUCTIVE_DB_IMPORTS = {
+  group: ['**/sqlite', '**/sqlite/db', '**/sqlite/seed', '**/sqlite/mock-data'],
+  importNames: ['dropDb', 'seedDefaults', 'mockData'],
+  message: 'Drops or rewrites real user data; only lib/dev, lib/sqlite and test-utils may call it.',
+};
+const DATA_LAYER_SYNTAX = [{
+  selector: 'Property[key.name=\'queryKey\'] > ArrayExpression',
+  message: 'Add the key to queryKeys in @/lib/data/query-keys.',
+}, {
+  selector: 'CallExpression[callee.property.name=\'invalidateQueries\']',
+  message: 'Use invalidateFor(queryClient, entity) and extend INVALIDATION_RULES in @/lib/data/invalidation.',
+}];
+const REACT_IN_QUERIES = ['react', 'react-native', '@tanstack/react-query', 'expo-router'].map((name) => ({
+  name,
+  message: 'queries.ts holds plain async (db, ...) functions; put React code in hooks.ts.',
+}));
+
 export default antfu(
   {
     // Enable React and TypeScript support
@@ -120,12 +141,7 @@ export default antfu(
         },
       ],
       'react-hooks/refs': 'off', // Allow useRef without exhaustive-deps
-      'no-restricted-imports': ['error', {
-        paths: [
-          { name: 'tailwind-variants', importNames: ['cn', 'tv'], message: 'Use @/lib/cn (merge config knows the custom tokens).' },
-          { name: 'tailwind-merge', message: 'Use cn from @/lib/cn.' },
-        ],
-      }],
+      'no-restricted-imports': ['error', { paths: RESTRICTED_IMPORT_PATHS, patterns: [DESTRUCTIVE_DB_IMPORTS] }],
       'ts/consistent-type-imports': [
         'warn',
         {
@@ -134,6 +150,38 @@ export default antfu(
           disallowTypeAnnotations: true,
         },
       ],
+    },
+  },
+
+  {
+    files: ['src/lib/dev/**', 'src/lib/sqlite/**', 'src/test-utils/**'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: RESTRICTED_IMPORT_PATHS }],
+    },
+  },
+
+  {
+    files: ['src/features/**/queries.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [...RESTRICTED_IMPORT_PATHS, ...REACT_IN_QUERIES], patterns: [DESTRUCTIVE_DB_IMPORTS] }],
+    },
+  },
+
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/data/**', 'src/lib/dev/**', 'src/lib/hooks/use-refresh.ts', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', ...DATA_LAYER_SYNTAX],
+    },
+  },
+
+  {
+    files: ['src/features/*/api.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', ...DATA_LAYER_SYNTAX, {
+        selector: 'Program > :not(ImportDeclaration, ExportAllDeclaration, ExportNamedDeclaration[source])',
+        message: 'api.ts is a re-export barrel; put logic in queries.ts or hooks.ts.',
+      }],
     },
   },
 

@@ -118,11 +118,8 @@ export function useUpdateScheduledTransaction() {
   return useMutation({
     mutationFn: (params: { id: string; data: ScheduledTransactionFormData }) =>
       queries.updateScheduledTransaction(db, params.id, params.data),
-    onSuccess: async (_, variables) => {
+    onSuccess: async () => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.scheduledTransactions.detail(variables.id),
-      });
       invalidateFor(queryClient, 'scheduledTransaction');
       await syncDueScheduledTransactions(db, queryClient);
     },

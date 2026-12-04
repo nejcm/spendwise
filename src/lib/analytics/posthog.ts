@@ -47,10 +47,18 @@ export function setAnalyticsEnabled(analyticsEnabled: boolean) {
   });
 }
 
-export function captureError(
-  error: Error,
-  context?: Parameters<PostHog['captureException']>[1],
-) {
+// Closed set of string fields so amounts, names, merchants and notes cannot reach PostHog.
+type ErrorContext = {
+  context?: string;
+  boundary?: string;
+  componentStack?: string;
+  date?: string;
+  startDate?: string;
+  endDate?: string;
+  failedProviders?: string[];
+};
+
+export function captureError(error: Error, context?: ErrorContext) {
   getClient()?.captureException(error, context);
 }
 

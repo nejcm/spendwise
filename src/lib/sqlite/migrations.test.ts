@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { createTestDb } from '@/test-utils/sqlite-db';
 import { migrateDb } from './migrations';
 
@@ -124,5 +128,39 @@ describe('migration 7', () => {
     await expect(db.runAsync(`INSERT INTO transaction_tags (transaction_id, tag) VALUES ('missing', 'x')`))
       .rejects
       .toHaveProperty('message', expect.stringMatching(/FOREIGN KEY constraint failed/));
+  });
+});
+
+// Shipped blocks have already run on devices. Add a new block instead of editing one;
+// once a new block ships, append its hash here.
+const SHIPPED_BLOCK_HASHES: Record<number, string> = {
+  1: 'ec8c14588920455d',
+  2: 'acc2b7860708bb96',
+  3: '879a1f43e76595ac',
+  4: '2969b8d3e217866d',
+  5: '2311cb47fc94b059',
+  6: '86bf429857188fc1',
+  7: '4a5bf4a01da701c7',
+};
+
+describe('migration blocks are forward-only', () => {
+  const source = readFileSync(join(__dirname, 'migrations.ts'), 'utf8');
+  const parts = source.split(/^ {2}if \(currentDbVersion < (\d+)\) \{$/m);
+  const blocks = Array.from({ length: (parts.length - 1) / 2 }, (_, i) => ({
+    version: Number(parts[2 * i + 1]),
+    body: parts[2 * i + 2]!.split(/^ {2}\}$/m)[0]!,
+  }));
+
+  it('numbers blocks 1..N in order, each setting its own user_version', () => {
+    expect(blocks.map((b) => b.version)).toEqual(blocks.map((_, i) => i + 1));
+    for (const { version, body } of blocks)
+      expect(body).toContain(`PRAGMA user_version = ${version}`);
+  });
+
+  it('leaves shipped blocks byte-for-byte unchanged', () => {
+    for (const [version, hash] of Object.entries(SHIPPED_BLOCK_HASHES)) {
+      const block = blocks.find((b) => b.version === Number(version));
+      expect(block && createHash('sha256').update(block.body).digest('hex').slice(0, 16)).toBe(hash);
+    }
   });
 });

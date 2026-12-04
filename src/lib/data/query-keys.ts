@@ -105,6 +105,8 @@ export const queryKeys = {
   // ─── Settings › Delete data and row counts ───
   dataCounts: ['data-counts'] as const,
 
+  appInfo: ['settings', 'appInfo'] as const,
+
   // ─── OS notification permission ───
   canNotify: ['notifications', 'canNotify'] as const,
 

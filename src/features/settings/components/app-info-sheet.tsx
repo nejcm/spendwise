@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import Env from 'env';
 import * as React from 'react';
 import { GhostButton, ModalSheet, Text, View } from '@/components/ui';
+import { queryKeys } from '@/lib/data';
 import { translate } from '@/lib/i18n';
 import { useSQLiteContext } from '@/lib/sqlite';
 import { updateAppState } from '@/lib/store/store';
@@ -12,7 +13,7 @@ import { updateAppState } from '@/lib/store/store';
 export function AppInfoSheet({ modal }: { modal: ReturnType<typeof useModalSheet> }) {
   const db = useSQLiteContext();
   const { data } = useQuery({
-    queryKey: ['settings', 'appInfo'],
+    queryKey: queryKeys.appInfo,
     queryFn: async () => {
       const [userVersionRow, sqliteVersionRow] = await Promise.all([
         db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'),

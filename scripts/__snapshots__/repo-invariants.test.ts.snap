@@ -1,0 +1,32 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`supply-chain gates keeps the Expo install and doctor exclusions 1`] = `
+[
+  "eslint-config-expo",
+  "expo",
+  "expo-build-properties",
+  "expo-constants",
+  "expo-crypto",
+  "expo-dev-client",
+  "expo-document-picker",
+  "expo-file-system",
+  "expo-font",
+  "expo-haptics",
+  "expo-image",
+  "expo-image-manipulator",
+  "expo-image-picker",
+  "expo-linear-gradient",
+  "expo-linking",
+  "expo-local-authentication",
+  "expo-localization",
+  "expo-notifications",
+  "expo-router",
+  "expo-sharing",
+  "expo-splash-screen",
+  "expo-sqlite",
+  "expo-system-ui",
+  "expo-updates",
+  "@expo/metro-runtime",
+  "jest-expo",
+]
+`;

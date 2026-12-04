@@ -47,7 +47,6 @@ export function setAnalyticsEnabled(analyticsEnabled: boolean) {
   });
 }
 
-// Closed set of string fields so amounts, names, merchants and notes cannot reach PostHog.
 type ErrorContext = {
   context?: string;
   boundary?: string;
@@ -57,9 +56,28 @@ type ErrorContext = {
   endDate?: string;
   failedProviders?: string[];
 };
+const CONTEXT_KEYS: (keyof ErrorContext)[] = ['context', 'boundary', 'componentStack', 'date', 'startDate', 'endDate', 'failedProviders'];
+
+// Messages can carry amounts, names or AI text, so only the name, a constant-style code and stack frames leave the device.
+function scrubError(error: Error): Error {
+  const code = (error as { code?: unknown }).code;
+  const message = typeof code === 'string' && /^[A-Z][A-Z0-9_]*$/.test(code) ? code : error.name;
+  const scrubbed = new Error(message);
+  scrubbed.name = error.name;
+  const frames = (error.stack ?? '').split('\n').filter((line) => /^\s+at /.test(line));
+  scrubbed.stack = [`${error.name}: ${message}`, ...frames].join('\n');
+  return scrubbed;
+}
 
 export function captureError(error: Error, context?: ErrorContext) {
-  getClient()?.captureException(error, context);
+  const client = getClient();
+  if (!client) return;
+  const properties: Record<string, string | string[]> = {};
+  for (const key of CONTEXT_KEYS) {
+    const value = context?.[key];
+    if (value !== undefined) properties[key] = value;
+  }
+  client.captureException(scrubError(error), properties);
 }
 
 export function captureEvent(...args: Parameters<PostHog['capture']>) {

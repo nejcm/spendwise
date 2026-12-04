@@ -38,7 +38,7 @@ Foreign keys are enforced per connection: `migrateDb` runs `PRAGMA foreign_keys 
 
 ### React Query
 
-Each feature splits data access into `queries.ts` (plain `async (db, ...)` functions, testable against in-memory SQLite), `hooks.ts` (React Query wrappers) and `api.ts` (re-export barrel). Cache keys come from `queryKeys` (`src/lib/data/query-keys.ts`) and invalidation from `invalidateFor` (`src/lib/data/invalidation.ts`); ESLint enforces both.
+Each feature splits data access into `queries.ts` (plain `async (db, ...)` functions, testable against in-memory SQLite), `hooks.ts` (React Query wrappers) and `api.ts` (re-export barrel). Cache keys come from `queryKeys` (`src/lib/data/query-keys.ts`) and invalidation from `invalidateFor` (`src/lib/data/invalidation.ts`). ESLint flags a `queryKey` that does not reference `queryKeys` and any direct `invalidateQueries` call; it cannot check that a new entity has an invalidation rule.
 
 ### Zustand + MMKV
 

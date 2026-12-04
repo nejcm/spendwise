@@ -16,9 +16,12 @@ const RESTRICTED_IMPORT_PATHS = [
 const DESTRUCTIVE_DB_IMPORTS = {
   group: ['**/sqlite', '**/sqlite/db', '**/sqlite/seed', '**/sqlite/mock-data'],
   importNames: ['dropDb', 'seedDefaults', 'mockData'],
-  message: 'Drops or rewrites real user data; only lib/dev, lib/sqlite and test-utils may call it.',
+  message: 'Drops or rewrites real user data; only lib/dev, lib/sqlite and test-utils may import it.',
 };
 const DATA_LAYER_SYNTAX = [{
+  selector: 'Property[key.name=\'queryKey\']:not(:has(Identifier[name=\'queryKeys\']))',
+  message: 'Build queryKey from queryKeys in @/lib/data/query-keys.',
+}, {
   selector: 'Property[key.name=\'queryKey\'] > ArrayExpression',
   message: 'Add the key to queryKeys in @/lib/data/query-keys.',
 }, {
@@ -179,7 +182,7 @@ export default antfu(
     files: ['src/features/*/api.ts'],
     rules: {
       'no-restricted-syntax': ['error', ...DATA_LAYER_SYNTAX, {
-        selector: 'Program > :not(ImportDeclaration, ExportAllDeclaration, ExportNamedDeclaration[source])',
+        selector: 'Program > :not(ExportAllDeclaration, ExportNamedDeclaration[source])',
         message: 'api.ts is a re-export barrel; put logic in queries.ts or hooks.ts.',
       }],
     },

@@ -133,7 +133,7 @@ async function streamWithToolsAnthropic({
     if (result.type === 'text') return result.content;
 
     // Execute tool calls
-    anthropicMessages = appendAnthropicToolCall(anthropicMessages, result.content, result.calls);
+    anthropicMessages = appendAnthropicToolCall(anthropicMessages, result.blocks);
     anthropicMessages = await executeAnthropicToolCalls(runTool, result.calls, anthropicMessages, onToolStatus);
   }
 

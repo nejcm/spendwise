@@ -27,8 +27,8 @@ describe('scanReceiptImage', () => {
     expect(scanMock).not.toHaveBeenCalled();
   });
 
-  it('parses fenced JSON, rounds the amount to whole cents and fills defaults', async () => {
-    scanMock.mockResolvedValue('```json\n{"amount": 1249.6, "merchant_name": "Lidl", "date": "12/03/2026", "type": "refund", "category_id": "cat_food"}\n```');
+  it('parses JSON, rounds the amount to whole cents and fills defaults', async () => {
+    scanMock.mockResolvedValue('{"amount": 1249.6, "merchant_name": "Lidl", "date": "12/03/2026", "type": "refund", "category_id": "cat_food"}');
 
     expect(await scanReceiptImage('b64', 'image/jpeg', CATEGORIES)).toEqual({
       amount: 1250,

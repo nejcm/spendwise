@@ -1,10 +1,11 @@
-import type { ProviderChatMessage, StreamResponse, ToolCall } from '../types';
+import type { ProviderChatMessage, ToolCall } from '../types';
 import { fetch as expoFetch } from 'expo/fetch';
 import { ANTHROPIC_API_URL, ANTHROPIC_MAX_TOKENS, ANTHROPIC_MODEL } from '@/config';
 import { streamSseEventsFromResponse } from './streaming';
 import { TOOL_DEFINITIONS_ANTHROPIC } from './tools';
 
 const MAX_PROVIDER_ERROR_LENGTH = 240;
+const REFUSAL_MESSAGE = 'Anthropic declined this request';
 
 function trimErrorMessage(message: string) {
   const trimmed = message.trim();
@@ -38,9 +39,16 @@ async function buildAnthropicError(res: Response) {
 // ─── Message Types ───
 
 type AnthropicTextBlock = { type: 'text'; text: string };
+type AnthropicThinkingBlock = { type: 'thinking'; thinking: string; signature: string };
+type AnthropicRedactedThinkingBlock = { type: 'redacted_thinking'; data: string };
 type AnthropicToolUseBlock = { type: 'tool_use'; id: string; name: string; input: Record<string, unknown> };
 type AnthropicToolResultBlock = { type: 'tool_result'; tool_use_id: string; content: string };
-type AnthropicContentBlock = AnthropicTextBlock | AnthropicToolUseBlock | AnthropicToolResultBlock;
+type AnthropicAssistantBlock = AnthropicTextBlock | AnthropicThinkingBlock | AnthropicRedactedThinkingBlock | AnthropicToolUseBlock;
+type AnthropicContentBlock = AnthropicAssistantBlock | AnthropicToolResultBlock;
+
+export type AnthropicStreamResponse
+  = { readonly type: 'text'; readonly content: string }
+    | { readonly type: 'tool_calls'; readonly content: string; readonly calls: readonly ToolCall[]; readonly blocks: readonly AnthropicAssistantBlock[] };
 
 export type AnthropicRequestMessage = {
   role: 'user' | 'assistant';
@@ -67,17 +75,8 @@ export function buildAnthropicMessages(
 
 export function appendAnthropicToolCall(
   messages: readonly AnthropicRequestMessage[],
-  assistantContent: string,
-  toolCalls: readonly ToolCall[],
+  blocks: readonly AnthropicAssistantBlock[],
 ): AnthropicRequestMessage[] {
-  const blocks: AnthropicContentBlock[] = [];
-  if (assistantContent) {
-    blocks.push({ type: 'text', text: assistantContent });
-  }
-  for (const tc of toolCalls) {
-    blocks.push({ type: 'tool_use', id: tc.id, name: tc.name, input: tc.arguments });
-  }
-
   return [
     ...messages,
     { role: 'assistant', content: blocks },
@@ -131,13 +130,14 @@ export async function streamAskAnthropic({
   messages,
   onToken,
   signal,
-}: StreamAnthropicInput): Promise<StreamResponse> {
+}: StreamAnthropicInput): Promise<AnthropicStreamResponse> {
   const body = {
     model: ANTHROPIC_MODEL,
     max_tokens: ANTHROPIC_MAX_TOKENS,
     system: systemPrompt,
     messages,
     tools: TOOL_DEFINITIONS_ANTHROPIC,
+    output_config: { effort: 'low' },
     stream: true,
   };
 
@@ -153,9 +153,10 @@ export async function streamAskAnthropic({
   }
 
   let fullContent = '';
-  // Accumulate tool use blocks
-  const toolBlocks: Array<{ id: string; name: string; inputJson: string }> = [];
-  let currentToolBlock: { id: string; name: string; inputJson: string } | null = null;
+  let stopReason: string | undefined;
+  // Thinking blocks must go back unchanged, in order, with the tool results.
+  const blocks: AnthropicAssistantBlock[] = [];
+  const toolInputJson = new Map<number, string>();
 
   await streamSseEventsFromResponse(res, {
     signal,
@@ -163,7 +164,7 @@ export async function streamAskAnthropic({
       const data = event.data.trim();
       if (!data) return;
 
-      let json: unknown;
+      let json: any;
       try {
         json = JSON.parse(data);
       }
@@ -171,52 +172,56 @@ export async function streamAskAnthropic({
         return;
       }
 
-      const eventType = event.event ?? (json as any)?.type;
+      const eventType = event.event ?? json?.type;
+      const index: number = json?.index ?? 0;
+      const block = blocks[index];
 
-      // Text content streaming
-      if (eventType === 'content_block_delta') {
-        const deltaType = (json as any)?.delta?.type;
-
-        if (deltaType === 'text_delta') {
-          const token = (json as any)?.delta?.text;
-          if (typeof token === 'string' && token) {
-            fullContent += token;
-            onToken(token);
-          }
-          return;
-        }
-
-        // Tool input JSON delta
-        if (deltaType === 'input_json_delta') {
-          const partial = (json as any)?.delta?.partial_json;
-          if (typeof partial === 'string' && currentToolBlock) {
-            currentToolBlock.inputJson += partial;
-          }
-          return;
-        }
-
-        return;
-      }
-
-      // Start of a new content block
       if (eventType === 'content_block_start') {
-        const blockType = (json as any)?.content_block?.type;
-        if (blockType === 'tool_use') {
-          currentToolBlock = {
-            id: (json as any)?.content_block?.id ?? '',
-            name: (json as any)?.content_block?.name ?? '',
-            inputJson: '',
-          };
+        const start = json?.content_block;
+        switch (start?.type) {
+          case 'text':
+            blocks[index] = { type: 'text', text: '' };
+            break;
+          case 'thinking':
+            blocks[index] = { type: 'thinking', thinking: '', signature: '' };
+            break;
+          case 'redacted_thinking':
+            blocks[index] = { type: 'redacted_thinking', data: start.data ?? '' };
+            break;
+          case 'tool_use':
+            blocks[index] = { type: 'tool_use', id: start.id ?? '', name: start.name ?? '', input: {} };
+            toolInputJson.set(index, '');
+            break;
         }
         return;
       }
 
-      // End of a content block
-      if (eventType === 'content_block_stop') {
-        if (currentToolBlock) {
-          toolBlocks.push(currentToolBlock);
-          currentToolBlock = null;
+      if (eventType === 'content_block_delta') {
+        const delta = json?.delta;
+        if (delta?.type === 'text_delta' && typeof delta.text === 'string' && delta.text) {
+          fullContent += delta.text;
+          if (block?.type === 'text') block.text += delta.text;
+          onToken(delta.text);
         }
+        else if (delta?.type === 'thinking_delta' && block?.type === 'thinking' && typeof delta.thinking === 'string') {
+          block.thinking += delta.thinking;
+        }
+        else if (delta?.type === 'signature_delta' && block?.type === 'thinking' && typeof delta.signature === 'string') {
+          block.signature = delta.signature;
+        }
+        else if (delta?.type === 'input_json_delta' && typeof delta.partial_json === 'string' && toolInputJson.has(index)) {
+          toolInputJson.set(index, toolInputJson.get(index) + delta.partial_json);
+        }
+        return;
+      }
+
+      if (eventType === 'content_block_stop') {
+        if (block?.type === 'tool_use') block.input = parseToolArguments(toolInputJson.get(index) ?? '');
+        return;
+      }
+
+      if (eventType === 'message_delta') {
+        stopReason = json?.delta?.stop_reason ?? stopReason;
         return;
       }
 
@@ -224,13 +229,14 @@ export async function streamAskAnthropic({
     },
   });
 
-  if (toolBlocks.length > 0) {
-    const calls: ToolCall[] = toolBlocks.map((tb) => ({
-      id: tb.id,
-      name: tb.name,
-      arguments: parseToolArguments(tb.inputJson),
-    }));
-    return { type: 'tool_calls', content: fullContent, calls };
+  if (stopReason === 'refusal') throw new Error(REFUSAL_MESSAGE);
+
+  const assistantBlocks = blocks.filter((b) => b && (b.type !== 'text' || b.text));
+  const calls: ToolCall[] = assistantBlocks
+    .filter((b): b is AnthropicToolUseBlock => b.type === 'tool_use')
+    .map((b) => ({ id: b.id, name: b.name, arguments: b.input }));
+  if (calls.length > 0) {
+    return { type: 'tool_calls', content: fullContent, calls, blocks: assistantBlocks };
   }
 
   return { type: 'text', content: fullContent };
@@ -238,15 +244,25 @@ export async function streamAskAnthropic({
 
 // ─── Receipt Scanning ───
 
-export async function scanReceiptAnthropic(
-  base64Image: string,
-  mimeType: 'image/jpeg' | 'image/png',
-  prompt: string,
-  apiKey: string,
-): Promise<string> {
+type ScanReceiptAnthropicInput = {
+  base64Image: string;
+  mimeType: 'image/jpeg' | 'image/png';
+  prompt: string;
+  schema: Record<string, unknown>;
+  apiKey: string;
+};
+
+export async function scanReceiptAnthropic({
+  base64Image,
+  mimeType,
+  prompt,
+  schema,
+  apiKey,
+}: ScanReceiptAnthropicInput): Promise<string> {
   const body = {
     model: ANTHROPIC_MODEL,
     max_tokens: ANTHROPIC_MAX_TOKENS,
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
     messages: [
       {
         role: 'user',
@@ -272,6 +288,7 @@ export async function scanReceiptAnthropic(
   }
 
   const json = await res.json();
+  if (json.stop_reason === 'refusal') throw new Error(REFUSAL_MESSAGE);
   const content = (json.content as Array<{ type: string; text?: string }> | undefined)
     ?.find((b) => b.type === 'text')
     ?.text;

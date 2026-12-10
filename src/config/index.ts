@@ -18,7 +18,7 @@ export const config = {
 export const DB_NAME = 'spendwise.db';
 
 export const OPEN_AI_MODEL = 'gpt-5.4-mini';
-export const ANTHROPIC_MODEL = 'claude-haiku-4-5';
+export const ANTHROPIC_MODEL = 'claude-haiku-5-5';
 export const AI_MAX_TOOL_ROUNDS = 3;
 
 export const DEFAULT_DATE_FORMAT = 'MMM d, yyyy' satisfies DateFormat;
@@ -32,4 +32,4 @@ export const DEFAULT_CATEGORY_ID = '_unknown';
 export const OPEN_AI_API_URL = 'https://api.openai.com/v1/chat/completions';
 
 export const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages';
-export const ANTHROPIC_MAX_TOKENS = 1024;
+export const ANTHROPIC_MAX_TOKENS = 16000;

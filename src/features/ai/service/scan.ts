@@ -23,6 +23,24 @@ const scannedReceiptSchema = z.object({
 
 export type ScannedReceipt = z.infer<typeof scannedReceiptSchema>;
 
+const nullableString = { anyOf: [{ type: 'string' }, { type: 'null' }] };
+
+const RECEIPT_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    amount: { type: 'integer' },
+    currency: { type: 'string' },
+    date: { type: 'string' },
+    merchant_name: nullableString,
+    location: nullableString,
+    note: nullableString,
+    type: { type: 'string', enum: ['expense', 'income'] },
+    category_id: nullableString,
+  },
+  required: ['amount', 'currency', 'date', 'merchant_name', 'location', 'note', 'type', 'category_id'],
+  additionalProperties: false,
+} as const;
+
 // Prompt
 function buildPrompt(
   categories: Pick<Category, 'id' | 'name'>[],
@@ -33,9 +51,7 @@ function buildPrompt(
     .map((c) => `  - id: "${c.id}", name: "${c.name}"`)
     .join('\n');
 
-  return `You are a receipt scanner. Extract transaction details from this receipt image and return ONLY valid JSON with no markdown, no code blocks, no extra text.
-
-Required JSON fields:
+  return `You are a receipt scanner. Extract transaction details from this receipt image as a JSON object with these fields:
 - "amount": integer, the total amount in cents (e.g. $12.50 → 1250)
 - "currency": string, ISO 4217 code (e.g. "EUR", "USD"). Infer from symbols (€ £ $ ¥ etc.), printed ISO/code, or merchant location. Default to "${currency}" if unclear.
 - "date": string, ISO date "YYYY-MM-DD". Use the receipt date only if the day is explicitly visible and unambiguous. If the day is missing, partially obscured, low-confidence, or there are multiple plausible days, set "date" to "${today}"
@@ -46,20 +62,14 @@ Required JSON fields:
 - "category_id": string or null, pick the best matching id from the list below, or null if none fits.
 
 Available categories:
-${categoryList || '  (none)'}
-
-Respond with ONLY the JSON object, nothing else.`;
+${categoryList || '  (none)'}`;
 }
 
 // Parsing
-const MARKDOWN_FENCES = /^```[a-z]*\n?/i;
-const CODE_FENCE_END = /\n?```$/;
-
 function parseScannedReceipt(raw: string, currency: CurrencyKey): ScannedReceipt {
   let parsed: unknown;
   try {
-    const cleaned = raw.replace(MARKDOWN_FENCES, '').replace(CODE_FENCE_END, '').trim();
-    parsed = JSON.parse(cleaned);
+    parsed = JSON.parse(raw);
   }
   catch {
     throw new Error('Could not parse AI response as JSON');
@@ -87,7 +97,7 @@ export async function scanReceiptImage(
   if (!key) throw new Error('No API key configured');
   const prompt = buildPrompt(categories, currency);
   const raw = aiProvider === 'anthropic'
-    ? await scanReceiptAnthropic(base64Image, mimeType, prompt, key)
+    ? await scanReceiptAnthropic({ base64Image, mimeType, prompt, schema: RECEIPT_JSON_SCHEMA, apiKey: key })
     : await scanReceiptOpenAI(base64Image, mimeType, prompt, key);
   return parseScannedReceipt(raw, currency);
 }

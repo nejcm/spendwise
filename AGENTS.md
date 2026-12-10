@@ -3,7 +3,7 @@
 Expo + React Native personal finance app (SQLite, React Query, Uniwind, i18next en/de). Architecture: [`.docs/architecture.md`](.docs/architecture.md). Domain terms: [`CONTEXT.md`](CONTEXT.md); Today and Day are not interchangeable.
 
 - pnpm only.
-- `pnpm verify` is the gate: lint, tsc, translations, knip, Jest.
+- `pnpm verify` is the gate: lint, tsc, translations, knip, Jest. Its translations lint runs `--fix`, so it can rewrite `src/translations/*.json`.
 - Testing and UI verification: [`.docs/testing.md`](.docs/testing.md).
 
 ## Product contracts
@@ -27,4 +27,4 @@ Expo + React Native personal finance app (SQLite, React Query, Uniwind, i18next 
 - Deleting a column or index loses the data for good.
 - No `git push`, branch deletion, `eas build` or release script unless asked.
 
-ESLint rule names come from `@antfu/eslint-config` (`react/…`, `ts/…`, `style/…`); check `npx eslint --print-config <file>` before writing a disable comment.
+ESLint rule names come from `@antfu/eslint-config` (`react/…`, `ts/…`, `style/…`); check `pnpm exec eslint --print-config <file>` before writing a disable comment.

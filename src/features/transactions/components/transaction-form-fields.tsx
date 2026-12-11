@@ -68,14 +68,58 @@ export function RowLabel({ children }: { children: string }) {
   return <Text className="text-row text-muted-foreground">{children}</Text>;
 }
 
-export function AmountField({ form, amountRef, signed = false }: {
+function BaseAmountLine({ form, onEdited }: { form: TransactionFormApi; onEdited: () => void }) {
+  const preferredCurrency = useAppStore.use.currency();
+  const fieldNode = useFieldNode('baseAmount');
+  const inputRef = React.useRef<TextInput>(null);
+  const submitted = useStore(form.store, selectSubmitted);
+  const label = translate('transactions.base_amount');
+  return (
+    <form.Field
+      name="baseAmount"
+      children={(field) => {
+        const error = submitted ? getFieldError(field) : undefined;
+        return (
+          <>
+            <FocusArea target={inputRef} className="-mt-1 flex-row items-baseline justify-center gap-1">
+              <Text className="text-row text-muted-foreground">≈</Text>
+              <Input
+                ref={(node) => {
+                  inputRef.current = node;
+                  fieldNode(node);
+                }}
+                value={field.state.value ?? ''}
+                onChangeText={(text) => {
+                  onEdited();
+                  field.handleChange(text);
+                }}
+                onBlur={field.handleBlur}
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+                accessibilityLabel={label}
+                accessibilityHint={error}
+                className="h-9 rounded-none border-0 bg-transparent px-0 text-center text-row text-muted-foreground web:field-sizing-content"
+              />
+              <Text className="text-row text-muted-foreground">{preferredCurrency}</Text>
+            </FocusArea>
+            <FieldError message={error} />
+          </>
+        );
+      }}
+    />
+  );
+}
+
+export function AmountField({ form, amountRef, onBaseAmountEdited, signed = false }: {
   form: TransactionFormApi;
   amountRef: React.RefObject<TextInput | null>;
+  onBaseAmountEdited: () => void;
   /** Shows a sign toggle, for an opening balance. */
   signed?: boolean;
 }) {
   const currencyModal = useModalSheet();
   const submitted = useStore(form.store, selectSubmitted);
+  const preferredCurrency = useAppStore.use.currency();
   return (
     <form.Field
       name="currency"
@@ -115,6 +159,7 @@ export function AmountField({ form, amountRef, signed = false }: {
                       className="h-auto rounded-none border-0 bg-transparent px-0 text-[60px] font-bold web:field-sizing-content web:leading-[normal]"
                     />
                   </FocusArea>
+                  {currencyField.state.value !== preferredCurrency && <BaseAmountLine form={form} onEdited={onBaseAmountEdited} />}
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={translate('common.currency')}
@@ -296,11 +341,9 @@ export function AccountRow({ name, label, accounts, value, onChange, error, firs
   );
 }
 
-export function TextRow({ first, name, label, value, placeholder, onChange, onBlur, error, symbol, inputClassName }: {
+export function TextRow({ first, name, label, value, placeholder, onChange, onBlur, error }: {
   first?: boolean;
   name: string;
-  symbol?: string;
-  inputClassName?: string;
   label: string;
   value: string | null;
   placeholder: string;
@@ -310,7 +353,6 @@ export function TextRow({ first, name, label, value, placeholder, onChange, onBl
 }) {
   const fieldNode = useFieldNode(name);
   const inputRef = React.useRef<TextInput>(null);
-  const currencyFormat = useAppStore.use.currencyFormat();
   return (
     <ListRow
       focusInput={inputRef}
@@ -318,23 +360,19 @@ export function TextRow({ first, name, label, value, placeholder, onChange, onBl
       title={<RowLabel>{label}</RowLabel>}
       meta={<RowError message={error} />}
       trailing={(
-        <View className="flex-row items-center gap-1">
-          {symbol && currencyFormat.endsWith('before') && <Text className="text-row text-muted-foreground">{symbol}</Text>}
-          <Input
-            ref={(node) => {
-              inputRef.current = node;
-              fieldNode(node);
-            }}
-            value={value ?? ''}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            placeholder={placeholder}
-            accessibilityLabel={label}
-            accessibilityHint={error}
-            className={cn(rowInputClassName, inputClassName)}
-          />
-          {symbol && currencyFormat.endsWith('after') && <Text className="text-row text-muted-foreground">{symbol}</Text>}
-        </View>
+        <Input
+          ref={(node) => {
+            inputRef.current = node;
+            fieldNode(node);
+          }}
+          value={value ?? ''}
+          onChangeText={onChange}
+          onBlur={onBlur}
+          placeholder={placeholder}
+          accessibilityLabel={label}
+          accessibilityHint={error}
+          className={rowInputClassName}
+        />
       )}
     />
   );
@@ -463,17 +501,12 @@ function AccountRows({ form, accounts }: { form: TransactionFormApi; accounts: A
   );
 }
 
-export function DetailsCard({ form, accounts, isAdjustment, showBaseAmount, onBaseAmountEdited, commitTagRef }: {
+export function DetailsCard({ form, accounts, isAdjustment, commitTagRef }: {
   form: TransactionFormApi;
   accounts: Account[];
   isAdjustment: boolean;
-  showBaseAmount: boolean;
-  onBaseAmountEdited: () => void;
   commitTagRef: React.Ref<() => void>;
 }) {
-  const preferredCurrency = useAppStore.use.currency();
-  const currencyFormat = useAppStore.use.currencyFormat();
-  const baseSymbol = currencyFormat.startsWith('code') ? preferredCurrency : CURRENCIES_MAP[preferredCurrency]?.symbol;
   const [showLocation, setShowLocation] = React.useState(() => !!form.getFieldValue('location'));
   const submitted = useStore(form.store, selectSubmitted);
   const tagItemError = useStore(form.store, (s) => Object.entries(s.fieldMeta).find(([name, meta]) => name.startsWith('tags[') && meta?.errors.length)?.[1]?.errors[0]?.message);
@@ -508,27 +541,6 @@ export function DetailsCard({ form, accounts, isAdjustment, showBaseAmount, onBa
             />
           )}
         />
-        {showBaseAmount && (
-          <form.Field
-            name="baseAmount"
-            children={(field) => (
-              <TextRow
-                name="baseAmount"
-                label={translate('transactions.base_amount')}
-                symbol={baseSymbol}
-                inputClassName="min-w-0 w-24"
-                value={field.state.value}
-                placeholder="0.00"
-                error={submitted ? getFieldError(field) : undefined}
-                onBlur={field.handleBlur}
-                onChange={(text) => {
-                  onBaseAmountEdited();
-                  field.handleChange(text);
-                }}
-              />
-            )}
-          />
-        )}
         <form.Field
           name="merchant_name"
           children={(field) => (

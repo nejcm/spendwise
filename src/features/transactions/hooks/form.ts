@@ -196,7 +196,6 @@ export function useTransactionForm({ initialValues, onSaved, isAdjustment = fals
     isLoading: createTransaction.isPending || updateTransaction.isPending,
     baseAmountIsManual,
     onBaseDriversChanged,
-    preferredCurrency,
     setBaseAmountIsManual,
     typeOptions,
   };

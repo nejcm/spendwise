@@ -120,7 +120,6 @@ function TransactionFormContent({ initialValues, onSaved, onClose, bottomMenuOff
     isLoading,
     baseAmountIsManual,
     onBaseDriversChanged,
-    preferredCurrency,
     setBaseAmountIsManual,
     typeOptions,
   } = useTransactionForm({ initialValues, onSaved, isAdjustment });
@@ -154,21 +153,9 @@ function TransactionFormContent({ initialValues, onSaved, onClose, bottomMenuOff
       >
         <FieldNodesContext value={registerFieldNode}>
           <View ref={contentRef}>
-            <AmountField form={form} amountRef={amountRef} signed={isAdjustment} />
+            <AmountField form={form} amountRef={amountRef} signed={isAdjustment} onBaseAmountEdited={() => setBaseAmountIsManual(true)} />
             {!isAdjustment && <CategorySection form={form} />}
-            <form.Subscribe
-              selector={(s) => s.values.currency !== preferredCurrency}
-              children={(showBaseAmount) => (
-                <DetailsCard
-                  form={form}
-                  accounts={accounts}
-                  isAdjustment={isAdjustment}
-                  showBaseAmount={showBaseAmount}
-                  onBaseAmountEdited={() => setBaseAmountIsManual(true)}
-                  commitTagRef={commitTagRef}
-                />
-              )}
-            />
+            <DetailsCard form={form} accounts={accounts} isAdjustment={isAdjustment} commitTagRef={commitTagRef} />
           </View>
         </FieldNodesContext>
       </KeyboardAwareScrollView>

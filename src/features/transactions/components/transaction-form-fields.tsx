@@ -81,26 +81,28 @@ function BaseAmountLine({ form, onEdited }: { form: TransactionFormApi; onEdited
         const error = submitted ? getFieldError(field) : undefined;
         return (
           <>
-            <FocusArea target={inputRef} className="-mt-1 flex-row items-baseline justify-center gap-1">
-              <Text className="text-row text-muted-foreground">≈</Text>
-              <Input
-                ref={(node) => {
-                  inputRef.current = node;
-                  fieldNode(node);
-                }}
-                value={field.state.value ?? ''}
-                onChangeText={(text) => {
-                  onEdited();
-                  field.handleChange(text);
-                }}
-                onBlur={field.handleBlur}
-                placeholder="0.00"
-                keyboardType="decimal-pad"
-                accessibilityLabel={label}
-                accessibilityHint={error}
-                className="h-9 rounded-none border-0 bg-transparent px-0 text-center text-row text-muted-foreground web:field-sizing-content"
-              />
-              <Text className="text-row text-muted-foreground">{preferredCurrency}</Text>
+            <FocusArea target={inputRef} className="-mt-1 min-h-9 justify-center">
+              <View className="flex-row items-baseline justify-center gap-1">
+                <Text className="text-row text-muted-foreground">≈</Text>
+                <Input
+                  ref={(node) => {
+                    inputRef.current = node;
+                    fieldNode(node);
+                  }}
+                  value={field.state.value ?? ''}
+                  onChangeText={(text) => {
+                    onEdited();
+                    field.handleChange(text);
+                  }}
+                  onBlur={field.handleBlur}
+                  placeholder="0.00"
+                  keyboardType="decimal-pad"
+                  accessibilityLabel={label}
+                  accessibilityHint={error}
+                  className="h-auto rounded-none border-0 bg-transparent p-0 text-center text-[15px] text-muted-foreground web:field-sizing-content web:leading-5"
+                />
+                <Text className="text-row text-muted-foreground">{preferredCurrency}</Text>
+              </View>
             </FocusArea>
             <FieldError message={error} />
           </>

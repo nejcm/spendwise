@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { inferMerchantLogoSlug } from '@/features/transactions/merchant-logo/infer';
 import { logger } from '../logger';
 import { seedDefaults } from './seed';
 
@@ -197,6 +198,19 @@ export async function migrateDb(db: SQLiteDatabase): Promise<void> {
         CREATE INDEX IF NOT EXISTS idx_transaction_tags_tag ON transaction_tags(tag, transaction_id);
       `);
       await db.execAsync(`PRAGMA user_version = 7`);
+    });
+  }
+
+  if (currentDbVersion < 8) {
+    await db.withTransactionAsync(async () => {
+      const rows = await db.getAllAsync<{ id: string; merchant_name: string | null; note: string | null }>(
+        `SELECT id, merchant_name, note FROM transactions WHERE merchant_logo_slug IS NULL AND (merchant_name IS NOT NULL OR note IS NOT NULL)`,
+      );
+      for (const row of rows) {
+        const slug = inferMerchantLogoSlug(row);
+        if (slug) await db.runAsync(`UPDATE transactions SET merchant_logo_slug = ? WHERE id = ?`, [slug, row.id]);
+      }
+      await db.execAsync(`PRAGMA user_version = 8`);
     });
   }
 }

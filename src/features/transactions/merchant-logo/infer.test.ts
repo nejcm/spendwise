@@ -23,6 +23,25 @@ describe('inferMerchantLogoSlug', () => {
     expect(inferMerchantLogoSlug({ merchant_name: 'Apple Music', note: null })).toBe('applemusic');
   });
 
+  it('matches bare Google without shadowing Google products', () => {
+    expect(inferMerchantLogoSlug({ merchant_name: 'Google', note: null })).toBe('google');
+    expect(inferMerchantLogoSlug({ merchant_name: 'Google Pay', note: null })).toBe('googlepay');
+    expect(inferMerchantLogoSlug({ merchant_name: 'Google Gemini', note: null })).toBe('googlegemini');
+    expect(inferMerchantLogoSlug({ merchant_name: 'Google Play', note: null })).toBe('googleplay');
+  });
+
+  it('resolves overlapping brands to the specific one', () => {
+    expect(inferMerchantLogoSlug({ merchant_name: 'UBER *EATS', note: null })).toBe('ubereats');
+    expect(inferMerchantLogoSlug({ merchant_name: 'GOOGLE *YouTube Music', note: null })).toBe('youtubemusic');
+    expect(inferMerchantLogoSlug({ merchant_name: 'Apple Services', note: null })).toBe('apple');
+    expect(inferMerchantLogoSlug({ merchant_name: 'Mc Donalds', note: null })).toBe('mcdonalds');
+  });
+
+  it('checks merchant_name before note and ignores other fields', () => {
+    expect(inferMerchantLogoSlug({ merchant_name: 'Spotify', note: 'netflix' })).toBe('spotify');
+    expect(inferMerchantLogoSlug({ merchant_name: 'Corner shop', note: 'netflix' })).toBe('netflix');
+  });
+
   it('matches newly added brands', () => {
     expect(inferMerchantLogoSlug({ merchant_name: 'Cursor AI', note: null })).toBe('cursor');
     expect(inferMerchantLogoSlug({ merchant_name: 'Proton AG', note: null })).toBe('proton');

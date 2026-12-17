@@ -46,7 +46,7 @@ describe('migration 6', () => {
 
     await migrateDb(db as any);
 
-    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 7 });
+    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 8 });
     expect(await db.getAllAsync('SELECT id, kind FROM categories ORDER BY id')).toEqual([
       { id: '_unknown', kind: 'expense' },
       { id: 'cat_empty', kind: 'expense' },
@@ -78,7 +78,7 @@ describe('migration 7', () => {
   it('creates transaction_tags on a fresh database', async () => {
     const db = await createTestDb();
 
-    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 7 });
+    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 8 });
     expect(await db.getFirstAsync(`SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_transaction_tags_tag'`))
       .toEqual({ name: 'idx_transaction_tags_tag' });
   });
@@ -94,7 +94,7 @@ describe('migration 7', () => {
 
     await migrateDb(db as any);
 
-    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 7 });
+    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 8 });
     expect(await db.getAllAsync('SELECT id, amount, baseAmount FROM transactions')).toEqual([{ id: 't1', amount: 1234, baseAmount: 1234 }]);
     expect(await db.getAllAsync('SELECT * FROM transaction_tags')).toEqual([]);
   });
@@ -109,7 +109,7 @@ describe('migration 7', () => {
 
     await migrateDb(db as any);
 
-    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 7 });
+    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 8 });
     expect(await db.getAllAsync('SELECT transaction_id, tag FROM transaction_tags')).toEqual([{ transaction_id: 't1', tag: 'Lisbon' }]);
     expect(await db.getAllAsync('SELECT id FROM categories')).toEqual([]);
   });
@@ -165,5 +165,30 @@ describe('migration blocks are forward-only', () => {
       if (actual !== hash)
         throw new Error(`Migration block ${version} changed. It has already run on devices: revert it and append a new migration block instead.`);
     }
+  });
+});
+
+describe('migration 8', () => {
+  it('fills empty logo slugs and keeps existing ones', async () => {
+    const db = await createTestDb();
+    await db.execAsync(`
+      PRAGMA user_version = 7;
+      INSERT INTO accounts (id, name, type) VALUES ('acc', 'Checking', 'checking');
+      INSERT INTO transactions (id, account_id, type, amount, baseAmount, date, merchant_name, note, merchant_logo_slug) VALUES
+        ('t1', 'acc', 'expense', 1, 1, 1, 'Google', NULL, NULL),
+        ('t2', 'acc', 'expense', 1, 1, 1, NULL, 'netflix', NULL),
+        ('t3', 'acc', 'expense', 1, 1, 1, 'Corner shop', NULL, NULL),
+        ('t4', 'acc', 'expense', 1, 1, 1, 'Google', NULL, 'custom');
+    `);
+
+    await migrateDb(db as any);
+
+    expect(await db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 8 });
+    expect(await db.getAllAsync('SELECT id, merchant_logo_slug FROM transactions ORDER BY id')).toEqual([
+      { id: 't1', merchant_logo_slug: 'google' },
+      { id: 't2', merchant_logo_slug: 'netflix' },
+      { id: 't3', merchant_logo_slug: null },
+      { id: 't4', merchant_logo_slug: 'custom' },
+    ]);
   });
 });

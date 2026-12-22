@@ -1,6 +1,8 @@
 import type { ExpoConfig } from '@expo/config';
 
-import { withAppBuildGradle, withGradleProperties } from 'expo/config-plugins';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { AndroidConfig, withAndroidManifest, withAppBuildGradle, withDangerousMod, withGradleProperties } from 'expo/config-plugins';
 
 // Gradle properties injected on every prebuild.
 // - jvmargs: prebuild/EAS builds OOM with the Gradle default heap.
@@ -58,5 +60,42 @@ export function withR8Optimization(cfg: ExpoConfig): ExpoConfig {
   return withAppBuildGradle(cfg, (gradleConfig) => {
     gradleConfig.modResults.contents = rewriteProguardFile(gradleConfig.modResults.contents);
     return gradleConfig;
+  });
+}
+
+const EXCLUDE_SECRETS = '<exclude domain="sharedpref" path="SecureStore.xml"/>';
+
+// No <include>: a single one would limit the backup to just that path.
+export const BACKUP_RULES: Record<string, string> = {
+  'backup_rules.xml': `<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+  ${EXCLUDE_SECRETS}
+</full-backup-content>
+`,
+  'data_extraction_rules.xml': `<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+  <cloud-backup>
+    ${EXCLUDE_SECRETS}
+  </cloud-backup>
+  <device-transfer>
+    ${EXCLUDE_SECRETS}
+  </device-transfer>
+</data-extraction-rules>
+`,
+};
+
+/** Keeps AI keys (expo-secure-store) out of Android's backup and everything else in it. */
+export function withBackupRules(cfg: ExpoConfig): ExpoConfig {
+  const withFiles = withDangerousMod(cfg, ['android', (config) => {
+    const dir = path.join(config.modRequest.platformProjectRoot, 'app/src/main/res/xml');
+    mkdirSync(dir, { recursive: true });
+    for (const [name, xml] of Object.entries(BACKUP_RULES)) writeFileSync(path.join(dir, name), xml);
+    return config;
+  }]);
+  return withAndroidManifest(withFiles, (config) => {
+    const app = AndroidConfig.Manifest.getMainApplicationOrThrow(config.modResults);
+    app.$['android:fullBackupContent'] = '@xml/backup_rules';
+    app.$['android:dataExtractionRules'] = '@xml/data_extraction_rules';
+    return config;
   });
 }

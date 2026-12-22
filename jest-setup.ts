@@ -96,6 +96,14 @@ jest.mock('expo-localization', () => ({
 }));
 
 // Mock react-native-mmkv
+jest.mock('expo-secure-store', () => {
+  const values = new Map<string, string>();
+  return {
+    getItem: jest.fn((key: string) => values.get(key) ?? null),
+    setItem: jest.fn((key: string, value: string) => void values.set(key, value)),
+  };
+});
+
 jest.mock('react-native-mmkv', () => ({
   MMKV: jest.fn(() => ({
     set: jest.fn(),

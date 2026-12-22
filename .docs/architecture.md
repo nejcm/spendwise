@@ -48,8 +48,10 @@ Use the app store for non-relational persisted state such as:
 - formatting and theme preferences
 - language
 - app lock settings
-- AI provider and API keys
+- AI provider
 - form defaults and recent selections
+
+AI keys are read through the app store but saved with `expo-secure-store` (`src/lib/secret-storage.ts`), never in the persisted state.
 
 Do not move transactional finance records into Zustand.
 
@@ -87,6 +89,7 @@ The codebase is feature-first: screens, components, the data trio above, `types.
 
 - Finance data is stored locally in SQLite
 - Preferences and lightweight persisted state are stored in MMKV
+- AI keys are stored with `expo-secure-store` and excluded from Android's backup; the database and preferences are included in it when the user has Google backup on (`withBackupRules` in `plugins/android-build.ts`)
 - AI requests are sent directly from the client to OpenAI or Anthropic when configured
 - Anonymous error reports (`captureError`; no usage events are sent) go to PostHog only while the `analyticsEnabled` pref is on; exchange rates come from public rate APIs (`src/features/currencies/providers`)
 - App lock behavior is managed by the security feature and lock settings in app state

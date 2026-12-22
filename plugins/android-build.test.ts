@@ -1,4 +1,4 @@
-import { GRADLE_PROPERTIES, rewriteProguardFile } from './android-build';
+import { BACKUP_RULES, GRADLE_PROPERTIES, rewriteProguardFile } from './android-build';
 
 // Verbatim from Expo SDK 57's templates/expo-template-bare-minimum/android/app/build.gradle.
 const TEMPLATE_RELEASE_BLOCK = `
@@ -76,5 +76,12 @@ describe('gRADLE_PROPERTIES', () => {
 
   it('keeps the heap override that prebuild needs', () => {
     expect(GRADLE_PROPERTIES['org.gradle.jvmargs']).toContain('-Xmx4096m');
+  });
+});
+
+describe('backup rules', () => {
+  it.each(Object.entries(BACKUP_RULES))('%s excludes the AI keys and nothing else', (_name: string, xml: string) => {
+    expect(xml).toContain('<exclude domain="sharedpref" path="SecureStore.xml"/>');
+    expect(xml).not.toContain('<include');
   });
 });

@@ -21,6 +21,18 @@ const SET_KEY: Record<AiProviderType, (key: string | undefined) => void> = {
   openai: setOpenaiApiKey,
   anthropic: setAnthropicApiKey,
 };
+
+function trySetKey(provider: AiProviderType, key: string | undefined) {
+  try {
+    SET_KEY[provider](key);
+    return true;
+  }
+  catch {
+    Alert.alert(translate('common.error'), translate('settings.ai_key_save_error'));
+    return false;
+  }
+}
+
 const FEATURES: AiFeature[] = ['chat', 'scan', 'insights'];
 
 export function AiSettingsScreen() {
@@ -36,7 +48,7 @@ export function AiSettingsScreen() {
         text: translate('settings.ai_remove_key'),
         style: 'destructive',
         onPress: () => {
-          SET_KEY[provider](undefined);
+          if (!trySetKey(provider, undefined)) return;
           showSnackbar({ title: translate('settings.ai_key_removed') });
         },
       },
@@ -84,7 +96,7 @@ function KeyCard({ provider, providerName, savedKey }: { provider: AiProviderTyp
   const showForm = !savedKey || editing;
 
   const save = () => {
-    SET_KEY[provider](draft.trim());
+    if (!trySetKey(provider, draft.trim())) return;
     setEditing(false);
     setDraft('');
     showSnackbar({ title: translate('settings.saved') });

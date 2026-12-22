@@ -4,7 +4,7 @@ import type { AppIconBadgeConfig } from 'app-icon-badge/types';
 /* eslint-disable perfectionist/sort-imports -- tsx/cjs must be loaded before env.ts is imported */
 import 'tsx/cjs';
 import Env from './env';
-import { withGradleProps, withR8Optimization } from './plugins/android-build';
+import { withBackupRules, withGradleProps, withR8Optimization } from './plugins/android-build';
 /* eslint-enable perfectionist/sort-imports */
 
 const EXPO_ACCOUNT_OWNER = 'ncncm';
@@ -29,7 +29,7 @@ const appIconBadgeConfig: AppIconBadgeConfig = {
 };
 
 export default ({ config }: ConfigContext): ExpoConfig =>
-  withR8Optimization(withGradleProps({
+  withBackupRules(withR8Optimization(withGradleProps({
     ...config,
     name: Env.EXPO_PUBLIC_NAME,
     description: `${Env.EXPO_PUBLIC_NAME} is a free, local-first finance app with private on-device data and optional AI features.`,
@@ -61,6 +61,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
         backgroundColor: '#ffffff',
       },
       package: Env.EXPO_PUBLIC_PACKAGE,
+      blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
     },
     web: {
       favicon: './assets/icon/spendwise.png',
@@ -129,8 +130,12 @@ export default ({ config }: ConfigContext): ExpoConfig =>
         {
           cameraPermission: 'Allow Spendwise to take photos of receipts.',
           photosPermission: 'Allow Spendwise to access your photos to scan receipts.',
+          microphonePermission: false,
         },
       ],
+      // Its default backup rules cover only shared preferences, which would drop the database
+      // from the user's Android backup; withBackupRules replaces them.
+      ['expo-secure-store', { configureAndroidBackup: false }],
       'expo-localization',
       [
         'expo-router',
@@ -163,4 +168,4 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     runtimeVersion: {
       policy: 'appVersion',
     },
-  } as ExpoConfig));
+  } as ExpoConfig)));

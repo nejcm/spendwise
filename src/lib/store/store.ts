@@ -18,6 +18,7 @@ import { DEFAULT_DATE_FORMAT, DEFAULT_USER_CURRENCY } from '@/config';
 import { CURRENCIES_MAP } from '@/features/currencies';
 import { currentPeriodSelection, setPeriodMonthStartDay } from '@/lib/date/helpers';
 import { createSelectors } from '@/lib/utils';
+import { getSecret, setSecret } from '../secret-storage';
 import { mmkvStorage } from '../storage';
 
 export type LongPressActionType = 'scan_receipt' | 'pick_from_gallery';
@@ -204,12 +205,14 @@ function getDefaultState(): AppState {
   };
 }
 
+const API_KEY_FIELDS = ['openaiApiKey', 'anthropicApiKey'] as const;
+
 const _useAppStore = create<AppState>()(
   persist(
     (_set) => (getDefaultState()),
     {
       name: 'app-storage',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => mmkvStorage),
       migrate: (persisted, version) => {
         const state = persisted as Record<string, unknown>;
@@ -217,9 +220,26 @@ const _useAppStore = create<AppState>()(
           if (state.homeScreenChart === 'monthly_spending') state.homeScreenChart = 'balance';
           state.openTxOnCreate ??= true;
         }
+        if (version < 3) {
+          for (const field of API_KEY_FIELDS) {
+            const key = state[field];
+            if (typeof key !== 'string') continue;
+            try {
+              setSecret(field, key);
+            }
+            catch (e) {
+              console.error('[AppStore] Failed to move an API key to secure storage', e);
+            }
+          }
+        }
         return state as AppState;
       },
-      partialize: ({ isLocked: _, ...rest }) => rest as AppState,
+      merge: (persisted, current) => {
+        const state = { ...current, ...(persisted as Partial<AppState> | undefined) };
+        for (const field of API_KEY_FIELDS) state[field] = getSecret(field) ?? state[field];
+        return state;
+      },
+      partialize: ({ isLocked: _, openaiApiKey: _openai, anthropicApiKey: _anthropic, ...rest }) => rest as AppState,
     },
   ),
 );
@@ -230,6 +250,7 @@ setPeriodMonthStartDay(_useAppStore.getState().monthStartDay);
 _useAppStore.subscribe((state) => setPeriodMonthStartDay(state.monthStartDay));
 
 export function clearAppStore() {
+  for (const field of API_KEY_FIELDS) setSecret(field);
   return _useAppStore.setState(getDefaultState());
 }
 
@@ -298,10 +319,12 @@ export function setAiProvider(aiProvider: AppState['aiProvider']) {
 }
 
 export function setOpenaiApiKey(openaiApiKey: string | undefined) {
+  setSecret('openaiApiKey', openaiApiKey);
   return updateAppState({ openaiApiKey });
 }
 
 export function setAnthropicApiKey(anthropicApiKey: string | undefined) {
+  setSecret('anthropicApiKey', anthropicApiKey);
   return updateAppState({ anthropicApiKey });
 }
 

@@ -803,6 +803,7 @@
     "ai_key_masked": "Gespeicherter Schlüssel, verborgen",
     "ai_key_on_phone": "Schlüssel auf diesem Telefon gespeichert",
     "ai_key_removed": "Schlüssel von diesem Telefon entfernt",
+    "ai_key_save_error": "Der Schlüssel konnte auf diesem Handy nicht geändert werden. Bitte versuche es erneut.",
     "ai_provider": "AI-Anbieter",
     "ai_provider_active": "Aktiver Anbieter",
     "ai_remove_key": "Schlüssel von diesem Telefon entfernen",

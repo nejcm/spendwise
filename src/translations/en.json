@@ -803,6 +803,7 @@
     "ai_key_masked": "Saved key, hidden",
     "ai_key_on_phone": "Key saved on this phone",
     "ai_key_removed": "Key removed from this phone",
+    "ai_key_save_error": "Could not update the key on this phone. Please try again.",
     "ai_provider": "AI Provider",
     "ai_provider_active": "Active provider",
     "ai_remove_key": "Remove key from this phone",

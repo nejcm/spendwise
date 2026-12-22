@@ -22,7 +22,7 @@ function applyAccentColorVariables(colorTheme: AccentType) {
   const { light, dark } = ACCENT_VARIABLES[colorTheme] || ACCENT_VARIABLES[DEFAULT_ACCENT];
 
   Uniwind.updateCSSVariables('light', { ...accentCSSVariables(light), '--color-wash': `${light.accent}24` });
-  Uniwind.updateCSSVariables('dark', accentCSSVariables(dark));
+  Uniwind.updateCSSVariables('dark', { ...accentCSSVariables(dark), '--color-primary': dark.accent, '--color-primary-foreground': dark.accentForeground });
 }
 
 function setSelected(accentColor: AccentType) {

@@ -1,4 +1,4 @@
-import { categoryTiles, deriveFxRate, fxRateText, savedSnackbar, transactionFooterText } from './helpers';
+import { categoryTiles, deriveFxRate, fxRateText, savedSnackbar, transactionDisplayName, transactionFooterText } from './helpers';
 
 const format = { numberFormat: 'stop-space', currencyFormat: 'symbol-before' } as const;
 
@@ -61,5 +61,15 @@ describe('savedSnackbar', () => {
     const onUndo = jest.fn();
     savedSnackbar({ type: 'expense', amount: '1', currency: 'EUR', format, onUndo, onView: jest.fn() }).undo();
     expect(onUndo).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('transactionDisplayName', () => {
+  const base = { is_adjustment: 0, counter_account_name: null, amount: -500, type: 'expense', merchant_name: null, note: null, category_name: 'Food' } as const;
+
+  it('prefers merchant, then note, then category', () => {
+    expect(transactionDisplayName({ ...base, merchant_name: 'Spar', note: 'Lunch' })).toBe('Spar');
+    expect(transactionDisplayName({ ...base, note: 'Lunch' })).toBe('Lunch');
+    expect(transactionDisplayName(base)).toBe('Food');
   });
 });

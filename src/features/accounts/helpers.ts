@@ -32,12 +32,16 @@ export function summarizeBalance(series: BalanceSeries, startDate: number | unde
   };
 }
 
-/** Shares of the positive balances, largest first; debts are left out of the bar. */
-export function allocationByType(accounts: Pick<AccountWithBalance, 'type' | 'baseBalance'>[]): { type: AccountType; share: number }[] {
+/** Shares of assets plus debts: assets by type, largest first, then all debts as one `debt` share. */
+export function allocationByType(accounts: Pick<AccountWithBalance, 'type' | 'baseBalance'>[]): { type: AccountType | 'debt'; share: number }[] {
   const totals = new Map<AccountType, number>();
+  let debt = 0;
   for (const { type, baseBalance } of accounts) {
     if (baseBalance > 0) totals.set(type, (totals.get(type) ?? 0) + baseBalance);
+    else debt -= baseBalance;
   }
-  const sum = [...totals.values()].reduce((a, b) => a + b, 0);
-  return [...totals].map(([type, total]) => ({ type, share: total / sum })).sort((a, b) => b.share - a.share);
+  const sum = [...totals.values()].reduce((a, b) => a + b, debt);
+  if (sum === 0) return [];
+  const assets = [...totals].map(([type, total]) => ({ type, share: total / sum })).sort((a, b) => b.share - a.share);
+  return debt > 0 ? [...assets, { type: 'debt' as const, share: debt / sum }] : assets;
 }

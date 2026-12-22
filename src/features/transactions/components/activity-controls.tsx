@@ -61,7 +61,7 @@ function SummaryCell({ label, value, prefix, className, first }: { label: string
   return (
     <View className={cn('min-w-0 flex-1 px-3', !first && 'border-l border-border')}>
       <Text className="text-xs text-muted-foreground">{label}</Text>
-      <FormattedCurrency value={value} currency={currency} prefix={prefix} shorten fractionDigits={Math.abs(value) >= 100_000 ? 1 : 2} numberOfLines={1} adjustsFontSizeToFit className={cn('text-base font-semibold', className)} />
+      <FormattedCurrency value={value} currency={currency} prefix={prefix} shorten fractionDigits={Math.abs(value) >= 100_000 ? 1 : 2} numberOfLines={1} adjustsFontSizeToFit className={cn('text-base font-medium', className)} />
     </View>
   );
 }
@@ -94,9 +94,9 @@ export function TypeTabs({ value, onChange }: { value: TransactionType | null; o
             accessibilityState={{ selected }}
             onPress={() => onChange(tab.value)}
             style={getPressedStyle}
-            className={cn('h-9 justify-center rounded-full border px-3.5', selected ? 'border-transparent bg-primary' : 'border-edge bg-card')}
+            className={cn('h-9 justify-center rounded-full border px-3.5', selected ? 'border-transparent bg-accent' : 'border-edge bg-card')}
           >
-            <Text className={cn('text-sm font-medium', selected ? 'text-primary-foreground' : 'text-foreground')}>{tab.label}</Text>
+            <Text className={cn('text-sm', selected && 'font-medium text-accent-foreground')}>{tab.label}</Text>
           </Pressable>
         );
       })}

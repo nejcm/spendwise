@@ -44,9 +44,9 @@ export const TransactionCard = React.memo(({
   const displayName = transactionDisplayName(transaction);
   const meta = [
     showDate && formatShortDate(transaction.date),
-    isTransfer && !isAdjustment ? translate('transactions.transfer') : transaction.merchant_name && transaction.category_name,
+    isTransfer && !isAdjustment ? translate('transactions.transfer') : displayName !== transaction.category_name && transaction.category_name,
     showAccount && transaction.account_name,
-    transaction.note,
+    displayName !== transaction.note && transaction.note,
   ].filter(Boolean).join(' · ');
   const isForeign = transaction.currency !== transaction.baseCurrency;
   const logo = transaction.merchant_logo_slug ? <MerchantLogo slug={transaction.merchant_logo_slug} size={22} withBg={false} /> : null;
@@ -54,7 +54,7 @@ export const TransactionCard = React.memo(({
 
   return (
     <Pressable
-      className={cn('flex-row items-center gap-3', isCompact ? 'min-h-12 py-1' : 'min-h-15 py-2', selected && 'bg-accent-soft', className)}
+      className={cn('flex-row items-center gap-3', isCompact ? 'min-h-13.5 py-1.5' : 'min-h-15 py-2', selected && 'bg-accent-soft', className)}
       style={getPressedStyle}
       onPress={() => selectionMode ? toggleSelection() : router.push(`/transactions/${transaction.id}`)}
       onLongPress={() => selectionMode ? toggleSelection() : onStartSelection?.(transaction.id)}
@@ -71,7 +71,7 @@ export const TransactionCard = React.memo(({
         {logo}
       </IconTile>
       <View className="min-w-0 flex-1">
-        <Text className="text-row font-medium" numberOfLines={1}>{displayName}</Text>
+        <Text className="text-row" numberOfLines={1}>{displayName}</Text>
         {!!meta && <Text className="text-meta text-muted-foreground" numberOfLines={1}>{meta}</Text>}
       </View>
       <View className="items-end">
@@ -82,8 +82,8 @@ export const TransactionCard = React.memo(({
           shorten={SHORTEN_ROW}
           className={cn('text-row font-medium', isIncome && 'text-positive', isTransfer && 'text-muted-foreground')}
         />
-        {isForeign && <FormattedCurrency value={Math.abs(transaction.amount)} currency={transaction.currency} shorten={SHORTEN_ROW} className="text-xs text-muted-foreground" />}
-        {isTransfer && !isAdjustment && <Text className="text-xs text-muted-foreground">{translate('transactions.not_spending')}</Text>}
+        {isForeign && <FormattedCurrency value={Math.abs(transaction.amount)} currency={transaction.currency} prefix={inflow ? '+' : '-'} shorten={SHORTEN_ROW} className="text-xs text-muted-foreground" />}
+        {isTransfer && !isAdjustment && !isForeign && <Text className="text-xs text-muted-foreground">{translate('transactions.not_spending')}</Text>}
       </View>
     </Pressable>
   );

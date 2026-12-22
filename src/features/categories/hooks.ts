@@ -116,15 +116,18 @@ export function useFormatMoney() {
 }
 
 /** Hex fills for budget states, for svg marks that can't take class names. */
-export function useBudgetColors(): Record<BudgetState | 'track' | 'muted', string> {
+export function useBudgetColors(): Record<BudgetState | 'track' | 'muted' | 'past', string> {
   const { theme } = useUniwind();
-  const [accent, negative, track, muted, warningLight, warningDark] = useCSSVariable([
+  const [accent, negative, track, muted, warningLight, warningDark, foreground2] = useCSSVariable([
     '--color-accent',
     '--color-negative',
     '--color-track',
     '--color-muted-foreground',
     '--color-warning-500',
     '--color-warning-400',
+    '--color-foreground-2',
   ]).map(String);
-  return { none: accent, normal: accent, warning: theme === 'dark' ? warningDark : warningLight, over: negative, track, muted };
+  const isDark = theme === 'dark';
+  // Faded lime on near-black reads as olive, so dark mode greys out past periods instead.
+  return { none: accent, normal: accent, warning: isDark ? warningDark : warningLight, over: negative, track, muted, past: isDark ? foreground2 : accent };
 }

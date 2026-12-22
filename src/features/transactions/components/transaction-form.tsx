@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton, PageHeader } from '@/components/page-header';
-import { OutlineButton, SolidButton } from '@/components/ui';
+import { GhostButton, SolidButton } from '@/components/ui';
 import { ScanLine, X } from '@/components/ui/icon';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useCategories } from '@/features/categories/api';
@@ -73,10 +73,9 @@ function FormFooter({ form, submit, isEdit, isLoading }: { form: TransactionForm
       children={(isSubmitting) => (
         <View className="flex-row gap-2.5 bg-background px-5 py-2">
           {!isEdit && (
-            <OutlineButton
+            <GhostButton
               color="default"
               size="lg"
-              className="rounded-full"
               textClassName="text-[15px] font-medium"
               label={translate('transactions.form.save_add_another')}
               disabled={isSubmitting || isLoading}
@@ -87,7 +86,7 @@ function FormFooter({ form, submit, isEdit, isLoading }: { form: TransactionForm
             color="primary"
             size="lg"
             className="flex-1 rounded-full"
-            textClassName="text-base font-semibold"
+            textClassName="text-base"
             label={translate('common.save')}
             loading={isSubmitting || isLoading}
             onPress={() => submit(false)}

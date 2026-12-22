@@ -38,13 +38,15 @@ export function MonthBudgetCard() {
   const limit = budget ? scaleGlobalBudget(budget, selection) : 0;
   const sheet = useModalSheet();
   const title = translate('home.budget.title', { month: monthName(month - 1) });
+  const checklistOffersBudget = useAppStore((state) => !state.setupChecklistHidden);
+  if (!limit && checklistOffersBudget) return null;
 
   return (
     <>
       {limit > 0
         ? <BudgetOutlookCard title={title} limit={limit} startDate={startDate} endDate={endDate} yearMonth={yearMonth} onPress={() => sheet.present()} />
         : (
-            <Pressable accessibilityRole="button" onPress={() => sheet.present()} style={getPressedStyle} className="mt-4 flex-row items-center justify-between gap-2 rounded-card bg-card px-5 py-4">
+            <Pressable accessibilityRole="button" onPress={() => sheet.present()} style={getPressedStyle} className="flex-row items-center justify-between gap-2 rounded-card bg-card px-5 py-4">
               <View className="gap-1">
                 <Text className="text-row font-semibold" numberOfLines={1}>{title}</Text>
                 <Text className="text-meta text-muted-foreground">{translate('home.budget.set')}</Text>
@@ -87,7 +89,7 @@ function BudgetOutlookCard({ title, limit, startDate, endDate, yearMonth, onPres
       : billsComing > 0 ? translate('home.budget.detail_over_coming', { amount: money(billsComing) }) : null;
 
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={getPressedStyle} className="mt-4 gap-3 rounded-card bg-card px-5 py-4.5">
+    <Pressable accessibilityRole="button" onPress={onPress} style={getPressedStyle} className="gap-3 rounded-card bg-card px-5 py-4.5">
       <View className="flex-row items-baseline justify-between gap-3">
         <Text className="shrink text-row font-semibold" numberOfLines={1}>{title}</Text>
         <Text className="text-meta text-muted-foreground">{endsLabel(daysAfterToday)}</Text>

@@ -16,6 +16,7 @@
     "budget_per_month": "Budget {{amount}} / Monat",
     "color": "Farbe",
     "create": "Konto erstellen",
+    "debts": "Schulden",
     "delete_account": "Konto löschen",
     "delete_blocked": "Dieses Konto hat inzwischen Buchungen oder Daueraufträge und kann nicht gelöscht werden. Archiviere es stattdessen.",
     "delete_confirm": "{{name}} löschen? Außer dem Anfangssaldo gibt es keine Buchungen. Das kann nicht rückgängig gemacht werden.",
@@ -244,7 +245,7 @@
     "export": "Exportieren",
     "filters": "Filter",
     "import": "Importieren",
-    "income": "Einnahme",
+    "income": "Einnahmen",
     "loading": "Wird geladen...",
     "month": "Monat",
     "name": "Name",
@@ -888,7 +889,7 @@
     "open_transaction_after_create": "Details nach dem Speichern öffnen",
     "open_transaction_after_create_description": "Die neue Transaktion anzeigen, statt zurückzugehen.",
     "package": "Paket",
-    "preferences": "Einstellungen",
+    "preferences": "Präferenzen",
     "preferred_currency": "Bevorzugte Währung",
     "privacy": "Datenschutzerklärung",
     "privacy_data": "Datenschutz und Daten",
@@ -986,7 +987,7 @@
     "vs_period": "{{amount}} ggü. {{period}}",
     "where_it_went": "Wohin es ging",
     "yearly_budget": "Jahresbudget",
-    "zero_spend": "Ohne Ausgaben"
+    "zero_spend": "Ausgabenfrei"
   },
   "transactions": {
     "account": "Konto",
@@ -1013,7 +1014,6 @@
       "fx_note": "Kurs vom Tag der Zahlung. Deine Bank hat eventuell einen leicht anderen Betrag berechnet – tippe auf den Betrag, um ihn zu korrigieren.",
       "never_edited": "Hinzugefügt {{date}} · nie bearbeitet",
       "paid": "Bezahlt {{amount}}",
-      "rate_on": "{{rate}} am {{date}}",
       "repeats": "Wiederholt",
       "repeats_value": "{{frequency}} · nächste am {{date}}",
       "where": "Wo"
@@ -1068,7 +1068,6 @@
       "to": "Bis"
     },
     "form": {
-      "add_location": "Ort hinzufügen",
       "add_tag": "Tag hinzufügen",
       "all_categories": "Alle Kategorien",
       "amount_error": "Gib einen Betrag ein",
@@ -1077,7 +1076,6 @@
       "from": "Von",
       "load_error": "Konten und Kategorien konnten nicht geladen werden.",
       "merchant": "Händler",
-      "note_placeholder": "Notiz hinzufügen",
       "save_add_another": "Speichern & weitere",
       "to": "Auf",
       "toggle_sign": "Vorzeichen wechseln",
@@ -1089,7 +1087,7 @@
     "in": "Ein",
     "income": "Einnahme",
     "location": "Ort",
-    "make_recurring": "Wiederkehrend machen",
+    "make_recurring": "Als Dauerauftrag",
     "merchant_logo": "Händlerlogo",
     "no_transactions": "Noch keine Transaktionen",
     "not_spending": "keine Ausgabe",

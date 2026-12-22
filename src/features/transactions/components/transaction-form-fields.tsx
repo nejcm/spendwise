@@ -141,16 +141,17 @@ export function AmountField({ form, amountRef, onBaseAmountEdited, signed = fals
                         onPress={() => field.handleChange(field.state.value.startsWith('-') ? field.state.value.slice(1) : `-${field.state.value}`)}
                         hitSlop={8}
                       >
-                        <Text className="text-3xl font-semibold text-muted-foreground">±</Text>
+                        <Text className="text-3xl font-medium text-muted-foreground">±</Text>
                       </Pressable>
                     )}
-                    <Text className="text-3xl font-semibold text-muted-foreground">{CURRENCIES_MAP[currencyField.state.value].symbol}</Text>
+                    <Text className="text-3xl font-medium text-muted-foreground">{CURRENCIES_MAP[currencyField.state.value].symbol}</Text>
                     <Input
                       ref={amountRef}
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChangeText={field.handleChange}
                       placeholder="0.00"
+                      placeholderTextColorClassName="accent-muted-foreground/40"
                       keyboardType="decimal-pad"
                       testID="amount-input"
                       accessibilityLabel={translate('transactions.amount')}
@@ -161,7 +162,7 @@ export function AmountField({ form, amountRef, onBaseAmountEdited, signed = fals
                       className="h-auto rounded-none border-0 bg-transparent px-0 text-[60px] font-bold web:field-sizing-content web:leading-[normal]"
                     />
                   </FocusArea>
-                  {currencyField.state.value !== preferredCurrency && <BaseAmountLine form={form} onEdited={onBaseAmountEdited} />}
+                  {currencyField.state.value !== preferredCurrency && !!field.state.value && <BaseAmountLine form={form} onEdited={onBaseAmountEdited} />}
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={translate('common.currency')}
@@ -169,7 +170,7 @@ export function AmountField({ form, amountRef, onBaseAmountEdited, signed = fals
                     className="mt-2 h-8.5 flex-row items-center gap-1.5 rounded-full border border-edge bg-card pr-2.5 pl-1.25"
                   >
                     <FlagCircle currency={currencyField.state.value} size={24} />
-                    <Text className="text-[13px] font-semibold">{currencyField.state.value}</Text>
+                    <Text className="text-[13px] font-medium">{currencyField.state.value}</Text>
                     <ChevronDown size={14} colorClassName="accent-muted-foreground" />
                   </Pressable>
                   <FieldError message={error} />
@@ -246,12 +247,12 @@ function Pill({ label, icon, selected, invalid = false, onPress }: {
         accessibilityHint={invalid ? translate('transactions.form.category_error') : undefined}
         onPress={onPress}
         className={cn(
-          'h-10 flex-row items-center gap-1.5 rounded-full border-2 px-3.5',
-          selected ? 'border-foreground bg-card' : invalid ? 'border-negative/40 bg-negative/10' : 'border-edge bg-card',
+          'h-10 flex-row items-center gap-1.5 rounded-full border px-3.5',
+          selected ? 'border-transparent bg-accent' : invalid ? 'border-negative/40 bg-negative/10' : 'border-edge bg-card',
         )}
       >
         {!!icon && <Text className="text-base">{icon}</Text>}
-        <Text numberOfLines={1} className="max-w-40 text-sm font-medium">{label}</Text>
+        <Text numberOfLines={1} className={cn('max-w-40 text-sm', selected && 'font-medium text-accent-foreground')}>{label}</Text>
       </Pressable>
     </View>
   );
@@ -273,7 +274,7 @@ export function CategorySection({ form }: { form: TransactionFormApi }) {
         return (
           <View>
             <View className="flex-row items-center gap-2 px-5 pb-2.5">
-              <Text ref={fieldNode} className="text-sm font-semibold">{translate('transactions.category')}</Text>
+              <Text ref={fieldNode} className="text-meta font-medium text-muted-foreground">{translate('transactions.category')}</Text>
               <AnimatedError message={error}><Text className="text-sm text-negative">{error}</Text></AnimatedError>
               <CategoryPicker
                 type={type}
@@ -403,40 +404,46 @@ function TagsRow({ value, onChange, onBlur, error, commitRef }: {
   };
   React.useImperativeHandle(commitRef, () => () => add(text));
   const inputRef = React.useRef<TextInput>(null);
+  const canAdd = value.length < MAX_TAGS;
+  const showSuggestions = canAdd && suggestions.length > 0;
+  const rowError = tooLong ? translate('transactions.form.too_long', { max: MAX_TAG_LENGTH }) : error;
   return (
-    <FocusArea ref={fieldNode} target={inputRef} className={cn(rowClassName(), 'gap-2.5 py-3.5')}>
-      <RowLabel>{translate('transactions.tags')}</RowLabel>
+    <FocusArea ref={fieldNode} target={inputRef} className={cn(rowClassName(), 'gap-2.5', (value.length > 0 || showSuggestions || !!rowError) && 'pb-3.5')}>
+      <View className="min-h-13.5 flex-row items-center gap-3">
+        <RowLabel>{translate('transactions.tags')}</RowLabel>
+        {canAdd && (
+          <Input
+            ref={inputRef}
+            value={text}
+            onChangeText={setText}
+            onSubmitEditing={() => add(text)}
+            onBlur={() => {
+              add(text);
+              onBlur();
+            }}
+            maxLength={MAX_TAG_LENGTH}
+            returnKeyType="done"
+            submitBehavior="submit"
+            // react-native-web ignores submitBehavior and blurs on submit unless this is false
+            blurOnSubmit={false}
+            placeholder={translate('common.optional')}
+            accessibilityLabel={translate('transactions.form.add_tag')}
+            containerClassName="flex-1"
+            className={rowInputClassName}
+          />
+        )}
+      </View>
       {value.length > 0 && (
         <View className="flex-row flex-wrap gap-2">
           {value.map((tag) => <FilterChip key={tagKey(tag)} label={tag} onRemove={() => onChange(value.filter((t) => tagKey(t) !== tagKey(tag)))} />)}
         </View>
       )}
-      {value.length < MAX_TAGS && (
-        <Input
-          ref={inputRef}
-          value={text}
-          onChangeText={setText}
-          onSubmitEditing={() => add(text)}
-          onBlur={() => {
-            add(text);
-            onBlur();
-          }}
-          maxLength={MAX_TAG_LENGTH}
-          returnKeyType="done"
-          submitBehavior="submit"
-          // react-native-web ignores submitBehavior and blurs on submit unless this is false
-          blurOnSubmit={false}
-          placeholder={translate('transactions.form.add_tag')}
-          accessibilityLabel={translate('transactions.form.add_tag')}
-          className="h-10 rounded-none border-0 bg-transparent px-0 text-row"
-        />
-      )}
-      {value.length < MAX_TAGS && suggestions.length > 0 && (
+      {showSuggestions && (
         <View className="flex-row flex-wrap gap-2">
           {suggestions.map((name) => <Chip key={tagKey(name)} size="sm" label={name} onPress={() => add(name)} />)}
         </View>
       )}
-      <RowError message={tooLong ? translate('transactions.form.too_long', { max: MAX_TAG_LENGTH }) : error} />
+      <RowError message={rowError} />
     </FocusArea>
   );
 }
@@ -453,7 +460,7 @@ function AccountPills({ name, label, accounts, value, onChange, error }: {
   return (
     <View className="mt-4.5">
       <View className="flex-row items-center gap-2 px-5 pb-2.5">
-        <Text ref={fieldNode} className="text-sm font-semibold">{label}</Text>
+        <Text ref={fieldNode} className="text-meta font-medium text-muted-foreground">{label}</Text>
         <RowError message={error} />
       </View>
       <PillRow>
@@ -509,7 +516,6 @@ export function DetailsCard({ form, accounts, isAdjustment, commitTagRef }: {
   isAdjustment: boolean;
   commitTagRef: React.Ref<() => void>;
 }) {
-  const [showLocation, setShowLocation] = React.useState(() => !!form.getFieldValue('location'));
   const submitted = useStore(form.store, selectSubmitted);
   const tagItemError = useStore(form.store, (s) => Object.entries(s.fieldMeta).find(([name, meta]) => name.startsWith('tags[') && meta?.errors.length)?.[1]?.errors[0]?.message);
   const dateNode = useFieldNode('date');
@@ -552,7 +558,7 @@ export function DetailsCard({ form, accounts, isAdjustment, commitTagRef }: {
         <form.Field
           name="note"
           children={(field) => (
-            <TextRow name="note" label={translate('transactions.note')} value={field.state.value} placeholder={translate('transactions.form.note_placeholder')} onBlur={field.handleBlur} onChange={field.handleChange} error={submitted ? getFieldError(field) : undefined} />
+            <TextRow name="note" label={translate('transactions.note')} value={field.state.value} placeholder={translate('common.optional')} onBlur={field.handleBlur} onChange={field.handleChange} error={submitted ? getFieldError(field) : undefined} />
           )}
         />
         <form.Field
@@ -567,20 +573,13 @@ export function DetailsCard({ form, accounts, isAdjustment, commitTagRef }: {
             />
           )}
         />
-        {showLocation && (
-          <form.Field
-            name="location"
-            children={(field) => (
-              <TextRow name="location" label={translate('transactions.location')} value={field.state.value} placeholder={translate('common.optional')} onBlur={field.handleBlur} onChange={field.handleChange} error={submitted ? getFieldError(field) : undefined} />
-            )}
-          />
-        )}
+        <form.Field
+          name="location"
+          children={(field) => (
+            <TextRow name="location" label={translate('transactions.location')} value={field.state.value} placeholder={translate('common.optional')} onBlur={field.handleBlur} onChange={field.handleChange} error={submitted ? getFieldError(field) : undefined} />
+          )}
+        />
       </Card>
-      {!showLocation && (
-        <Pressable accessibilityRole="button" onPress={() => setShowLocation(true)} className="items-center p-3">
-          <Text className="text-sm text-muted-foreground">{translate('transactions.form.add_location')}</Text>
-        </Pressable>
-      )}
     </>
   );
 }

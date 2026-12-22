@@ -48,7 +48,7 @@ describe('useDeleteTransactionWithUndo', () => {
 
   it('keeps the first snapshot when a second delete finds nothing left', async () => {
     mockDelete.mockResolvedValueOnce(snapshot).mockResolvedValueOnce({ transactions: [], runs: [], tags: [] });
-    const { result } = renderDelete();
+    const { result, unmount } = renderDelete();
 
     act(() => {
       result.current.mutate('tx_1');
@@ -60,5 +60,7 @@ describe('useDeleteTransactionWithUndo', () => {
     expect(mockShowSnackbar).toHaveBeenCalledTimes(1);
     await act(async () => mockShowSnackbar.mock.calls[0][0].undo());
     expect(mockRestore).toHaveBeenCalledWith(expect.anything(), snapshot);
+    // React Query's batched notify runs on a timer after the last act(); unmounting stops it updating the hook.
+    unmount();
   });
 });

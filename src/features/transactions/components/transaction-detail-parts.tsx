@@ -19,6 +19,8 @@ import { MerchantLogo } from './merchant-logo';
 
 const HERO_DATE_FORMAT = 'EEEE, MMM d';
 const SHORT_DATE_FORMAT = 'MMM d';
+// A note this short shows whole in the two-line hero title, so a Note row would only repeat it.
+const TITLE_FITS_CHARS = 40;
 
 export function DetailHero({ transaction: t, onAmountPress }: { transaction: TransactionWithCategory; onAmountPress?: () => void }) {
   const numberFormat = useAppStore.use.numberFormat();
@@ -26,7 +28,7 @@ export function DetailHero({ transaction: t, onAmountPress }: { transaction: Tra
   const isForeign = t.currency !== t.baseCurrency;
   const date = formatDate(t.date, HERO_DATE_FORMAT);
   const paid = isForeign
-    ? translate('transactions.detail.paid', { amount: `${formatCurrency(Math.abs(t.amount), t.currency, { numberFormat, currencyFormat })} ${t.currency}` })
+    ? translate('transactions.detail.paid', { amount: formatCurrency(Math.abs(t.amount), t.currency, { numberFormat, currencyFormat }) })
     : null;
 
   return (
@@ -95,6 +97,7 @@ export function DetailRows({ transaction: t, rule }: { transaction: TransactionW
   const rate = fxRateText(t, { numberFormat, currencyFormat });
   const frequency = rule && FREQUENCY_OPTIONS.find((o) => o.value === rule.frequency)?.label;
   const withIcon = (icon: string | null | undefined, name: string | null) => `${icon ?? ''} ${name ?? ''}`.trim();
+  const noteIsTitle = !!t.note && t.note === transactionDisplayName(t) && t.note.length <= TITLE_FITS_CHARS;
 
   const rows: { key: string; label: string; value: string; onPress?: () => void; full?: boolean }[] = [
     ...(t.category_id && t.category_name
@@ -104,12 +107,12 @@ export function DetailRows({ transaction: t, rule }: { transaction: TransactionW
     ...(t.counter_account_id
       ? [{ key: 'counter', label: translate(t.amount < 0 ? 'transactions.form.to' : 'transactions.form.from'), value: withIcon(t.counter_account_icon, t.counter_account_name), onPress: () => router.push(`/accounts/${t.counter_account_id}`) }]
       : []),
-    ...(rate ? [{ key: 'rate', label: translate('transactions.detail.exchange_rate'), value: translate('transactions.detail.rate_on', { rate, date: formatDate(t.date, SHORT_DATE_FORMAT) }) }] : []),
+    ...(rate ? [{ key: 'rate', label: translate('transactions.detail.exchange_rate'), value: rate }] : []),
     ...(rule
       ? [{ key: 'rule', label: translate('transactions.detail.repeats'), value: rule.is_active ? translate('transactions.detail.repeats_value', { frequency: frequency ?? rule.frequency, date: formatDate(rule.next_due_date, SHORT_DATE_FORMAT) }) : `${frequency ?? rule.frequency} · ${translate('common.paused')}`, onPress: () => router.push(`/scheduled/${rule.id}`) }]
       : []),
     ...(t.location ? [{ key: 'where', label: translate('transactions.detail.where'), value: t.location, onPress: () => openMaps(t.location!) }] : []),
-    ...(t.note ? [{ key: 'note', label: translate('transactions.note'), value: t.note, full: true }] : []),
+    ...(t.note && !noteIsTitle ? [{ key: 'note', label: translate('transactions.note'), value: t.note, full: true }] : []),
   ];
 
   return (
@@ -131,9 +134,9 @@ export function DetailRows({ transaction: t, rule }: { transaction: TransactionW
 
 export function FxNote() {
   return (
-    <View className="mx-5 mt-3 flex-row gap-3 rounded-[18px] border border-accent-line bg-accent-soft px-4 py-3.5">
-      <Info size={17} colorClassName="accent-foreground" className="mt-0.5" />
-      <Text className="flex-1 text-sm">{translate('transactions.detail.fx_note')}</Text>
+    <View className="mx-5 mt-2.5 flex-row gap-2 px-1">
+      <Info size={14} colorClassName="accent-muted-foreground" className="mt-0.5" />
+      <Text className="flex-1 text-xs text-muted-foreground">{translate('transactions.detail.fx_note')}</Text>
     </View>
   );
 }

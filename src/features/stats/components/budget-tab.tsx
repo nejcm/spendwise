@@ -59,7 +59,7 @@ export function BudgetTab({ selection, startDate, endDate }: PeriodProps) {
         : <Text className="py-6 text-center text-meta text-muted-foreground">{translate('stats.budget_no_categories')}</Text>}
       {unset.length > 0 && (
         <>
-          <Text accessibilityRole="header" className="pt-4.5 pb-2 text-row font-semibold">{translate('stats.no_budget_yet')}</Text>
+          <Text accessibilityRole="header" className="pt-4.5 pb-2 text-meta font-medium text-muted-foreground">{translate('stats.no_budget_yet')}</Text>
           <View className="flex-row flex-wrap gap-2">
             {unset.map((c) => (
               <Pressable
@@ -69,7 +69,7 @@ export function BudgetTab({ selection, startDate, endDate }: PeriodProps) {
                 style={getPressedStyle}
                 className="h-10 flex-row items-center gap-2 rounded-full border border-edge bg-card pr-3.5 pl-2.5"
               >
-                <Text className="text-sm font-medium">{`${categoryIcon(c.category_id, c.category_icon, c.category_name)} ${c.category_name}`}</Text>
+                <Text className="text-sm">{`${categoryIcon(c.category_id, c.category_icon, c.category_name)} ${c.category_name}`}</Text>
                 <Text className="text-sm text-muted-foreground">{`· ${translate('stats.set_budget')}`}</Text>
               </Pressable>
             ))}
@@ -164,10 +164,10 @@ function CategoryBudgetRow({ row, onPress }: { row: BudgetRow; onPress: () => vo
       <View className="flex-row items-center gap-3">
         <IconTile size="sm" color={row.category_color} icon={categoryIcon(row.category_id, row.category_icon, row.category_name)} />
         <View className="min-w-0 flex-1">
-          <Text className="text-row font-semibold" numberOfLines={1}>{row.category_name}</Text>
+          <Text className="text-row" numberOfLines={1}>{row.category_name}</Text>
           <Text className="text-meta text-muted-foreground tabular-nums" numberOfLines={1}>{translate('home.budget.of', { spent: format(spent), budget: format(row.limit) })}</Text>
         </View>
-        <Text className={cn('text-sm font-semibold tabular-nums', state === 'normal' ? 'text-muted-foreground' : BUDGET_STATE_CLASSES[state].text)}>{status}</Text>
+        <Text className={cn('text-sm font-medium tabular-nums', state === 'normal' ? 'text-muted-foreground' : BUDGET_STATE_CLASSES[state].text)}>{status}</Text>
       </View>
       <View className="h-1.5 overflow-hidden rounded-full bg-track">
         <View className={cn('h-full rounded-full', BUDGET_STATE_CLASSES[state].bar)} style={{ width: `${Math.min(100, (spent / row.limit) * 100)}%` }} />

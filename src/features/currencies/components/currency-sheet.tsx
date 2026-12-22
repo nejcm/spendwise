@@ -90,7 +90,7 @@ function CurrencyRow({ currency, selected, onPress }: { currency: CurrencyKey; s
     >
       <FlagCircle currency={currency} size={40} />
       <View className="min-w-0 flex-1">
-        <Text className="text-row font-medium" numberOfLines={1}>{name}</Text>
+        <Text className="text-row" numberOfLines={1}>{name}</Text>
         <Text className="text-meta text-muted-foreground" numberOfLines={1}>{rate ? `${currency} · ${rate}` : currency}</Text>
       </View>
       {selected && <Check size={20} strokeWidth={2.4} colorClassName="accent-accent" />}

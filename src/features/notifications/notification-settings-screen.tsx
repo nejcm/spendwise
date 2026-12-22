@@ -86,7 +86,7 @@ export function NotificationSettingsScreen() {
         <Card className="mt-4 min-h-13.5 flex-row items-center justify-between gap-3 px-4">
           <Text className="min-w-0 flex-1 text-row">{translate('notifications.system_off')}</Text>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => { void Linking.openSettings(); }}>
-            <Text className="text-row font-semibold text-accent">{translate('notifications.open_settings')}</Text>
+            <Text className="text-row font-medium text-accent">{translate('notifications.open_settings')}</Text>
           </Pressable>
         </Card>
       )}

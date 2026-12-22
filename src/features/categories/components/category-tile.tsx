@@ -45,7 +45,7 @@ export function CategoryTile({ item, kind, budget, onPress, onLongPress }: Categ
       accessibilityActions={onLongPress ? [{ name: 'longpress', label: translate('categories.add_to', { name }) }] : undefined}
       onAccessibilityAction={onLongPress ? () => onLongPress() : undefined}
       style={getPressedStyle}
-      className={cn('flex-1 flex-row items-center gap-2.5 rounded-[18px] border-[1.5px] border-transparent bg-card px-2', isCompact ? 'h-14' : 'h-16')}
+      className={cn('flex-1 flex-row items-center rounded-[18px] border-[1.5px] border-transparent bg-card', isCompact ? 'h-14 gap-2 px-1' : 'h-16 gap-2.5 px-2')}
     >
       <BudgetRing
         ratio={budget ? amount / budget : 0}
@@ -56,7 +56,7 @@ export function CategoryTile({ item, kind, budget, onPress, onLongPress }: Categ
       <View className="min-w-0 flex-1">
         <Text className="text-meta text-muted-foreground" numberOfLines={1}>{name}</Text>
         <Text
-          className={cn('text-base font-semibold tracking-tight tabular-nums', state === 'over' && BUDGET_STATE_CLASSES.over.text)}
+          className={cn('text-base tracking-tight tabular-nums', amount === 0 ? 'text-muted-foreground' : 'font-medium', state === 'over' && BUDGET_STATE_CLASSES.over.text)}
           numberOfLines={1}
           adjustsFontSizeToFit
         >
@@ -74,7 +74,7 @@ export function NewCategoryTile({ onPress, className }: { onPress: () => void; c
       accessibilityRole="button"
       onPress={onPress}
       style={getPressedStyle}
-      className={cn('flex-1 flex-row items-center justify-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-track px-2', isCompact ? 'h-14' : 'h-16', className)}
+      className={cn('flex-1 flex-row items-center justify-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-muted-foreground/30', isCompact ? 'h-14 px-1' : 'h-16 px-2', className)}
     >
       <Plus size={18} colorClassName="accent-muted-foreground" />
       <Text className="text-sm font-medium text-muted-foreground">{translate('categories.new')}</Text>

@@ -165,7 +165,7 @@ function TargetRow({ selected, onPress, icon, color, name, hint }: TargetRowProp
     >
       <IconTile size="sm" color={color} icon={icon} />
       <View className="min-w-0 flex-1">
-        <Text className="text-row font-medium" numberOfLines={1}>{name}</Text>
+        <Text className="text-row" numberOfLines={1}>{name}</Text>
         {hint && <Text className="text-meta text-muted-foreground">{hint}</Text>}
       </View>
       <View className={cn('size-5.5 items-center justify-center rounded-full border-2', selected ? 'border-primary' : 'border-track')}>

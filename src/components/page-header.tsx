@@ -14,9 +14,9 @@ export type PageHeaderProps = {
 
 export function PageHeader({ title, left, right, children }: PageHeaderProps) {
   const isCompact = useAppStore.use.density() === 'compact';
-  const slot = isCompact ? 'w-9' : 'w-11';
+  const slot = isCompact ? 'w-10' : 'w-11';
   return (
-    <View className={cn('flex-row items-center justify-between gap-2', isCompact ? 'h-10' : 'h-12')}>
+    <View className={cn('flex-row items-center justify-between gap-2', isCompact ? 'h-11' : 'h-12')}>
       <View className={slot}>{left}</View>
       {children ?? <Text accessibilityRole="header" numberOfLines={1} className="min-w-0 flex-1 text-center text-header-title font-semibold">{title}</Text>}
       <View className={slot}>{right}</View>

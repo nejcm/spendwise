@@ -29,7 +29,7 @@ export function ColorSheet({ ref, value, name, icon, onSelect }: ColorSheetProps
         <View className="flex-row items-center gap-3 rounded-card bg-card-2 p-3">
           <IconTile size="lg" color={picked} icon={icon} />
           <View className="min-w-0 flex-1 gap-1.5">
-            <Text className="text-row font-medium" numberOfLines={1}>{name || translate('categories.new')}</Text>
+            <Text className="text-row" numberOfLines={1}>{name || translate('categories.new')}</Text>
             <Text className="text-meta text-muted-foreground">{colorLabel(picked)}</Text>
           </View>
           <View className="h-1.5 w-16 overflow-hidden rounded-full bg-track">

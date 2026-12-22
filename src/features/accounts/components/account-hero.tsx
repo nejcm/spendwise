@@ -96,7 +96,7 @@ function FlowTile({ label, value, prefix, className }: { label: string; value: n
         value={value}
         currency={currency}
         prefix={value ? prefix : ''}
-        className={cn('text-row font-semibold', value ? className : undefined)}
+        className={cn('text-row font-medium', value ? className : undefined)}
         numberOfLines={1}
         adjustsFontSizeToFit
       />

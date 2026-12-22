@@ -125,7 +125,7 @@ function IdentityCard({ form }: { form: CategoryFormApi }) {
             <View className="size-7 rounded-full" style={{ backgroundColor: values.color }} />
             <View className="min-w-0 flex-1">
               <Text className="text-meta text-muted-foreground">{translate('categories.colour')}</Text>
-              <Text className="text-row font-medium">{colorLabel(values.color)}</Text>
+              <Text className="text-row">{colorLabel(values.color)}</Text>
             </View>
             <ChevronRight size={16} colorClassName="accent-muted-foreground" />
           </Pressable>
@@ -177,7 +177,7 @@ function BudgetCard({ form, id }: { form: CategoryFormApi; id?: string }) {
           <FocusArea target={budgetRef}>
             <Text className="text-meta font-medium text-muted-foreground">{translate('categories.budget')}</Text>
             <View className="mt-1 flex-row items-center gap-1">
-              <Text className="text-[30px] font-bold text-muted-foreground">{CURRENCIES_MAP[currency].symbol}</Text>
+              <Text className="text-[30px] font-medium text-muted-foreground">{CURRENCIES_MAP[currency].symbol}</Text>
               <Input
                 ref={budgetRef}
                 value={field.state.value ?? ''}

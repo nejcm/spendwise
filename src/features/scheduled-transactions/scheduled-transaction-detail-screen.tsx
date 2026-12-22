@@ -15,6 +15,7 @@ import { DetailAction, DetailRow } from '@/features/transactions/components/tran
 import { captureError } from '@/lib/analytics';
 import { cn } from '@/lib/cn';
 import { unixToISODate } from '@/lib/date/helpers';
+import { localDateFormat } from '@/lib/date/labels';
 import { useCurrentDay } from '@/lib/hooks/use-current-year-month';
 import { translate } from '@/lib/i18n';
 import { goBackOrFallback } from '@/lib/routing';
@@ -172,9 +173,9 @@ function Rows({ rule }: { rule: ScheduledTransactionWithDetails }) {
   const remindLabel = translateCount('scheduled.remind_before', notifications.upcomingBillsDays ?? 7);
   const withIcon = (icon: string | null, name: string | null) => `${icon ?? ''} ${name ?? ''}`.trim();
   const frequency = FREQUENCY_OPTIONS.find((o) => o.value === rule.frequency)?.label ?? rule.frequency;
-  const since = formatDateFull(rule.start_date, SINCE_DATE_FORMAT);
+  const since = formatDateFull(rule.start_date, localDateFormat(SINCE_DATE_FORMAT));
   const ends = rule.end_date != null
-    ? translate('scheduled.until', { date: formatDateFull(rule.end_date, SINCE_DATE_FORMAT) })
+    ? translate('scheduled.until', { date: formatDateFull(rule.end_date, localDateFormat(SINCE_DATE_FORMAT)) })
     : translate('scheduled.no_end_date');
 
   return (

@@ -5,14 +5,14 @@ import { amountToCents, formatCurrency, formatInstantFull } from '@/features/for
 import { translate } from '@/lib/i18n';
 import { toNumber } from '@/lib/number';
 
-type DisplayNameFields = Pick<TransactionWithCategory, 'is_adjustment' | 'counter_account_name' | 'amount' | 'merchant_name' | 'category_name' | 'type'>;
+type DisplayNameFields = Pick<TransactionWithCategory, 'is_adjustment' | 'counter_account_name' | 'amount' | 'merchant_name' | 'note' | 'category_name' | 'type'>;
 
 export function transactionDisplayName(t: DisplayNameFields): string {
   if (t.is_adjustment) return translate('accounts.opening_balance');
   if (t.counter_account_name) {
     return translate(t.amount < 0 ? 'transactions.transfer_to' : 'transactions.transfer_from', { account: t.counter_account_name });
   }
-  return t.merchant_name || t.category_name || translate(t.type === 'transfer' ? 'transactions.transfer' : 'transactions.unknown');
+  return t.merchant_name || t.note || t.category_name || translate(t.type === 'transfer' ? 'transactions.transfer' : 'transactions.unknown');
 }
 
 export function isInflow(t: Pick<Transaction, 'type' | 'amount'>): boolean {

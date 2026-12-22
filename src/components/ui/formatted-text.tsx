@@ -2,7 +2,7 @@ import type { TextProps } from 'react-native';
 import type { CurrencyKey } from '@/features/currencies';
 import type { NumberFormat } from '@/features/formatting/constants';
 import * as React from 'react';
-import { formatCurrency, formatDate, formatDateFull, formatInstant, formatInstantFull, formatNumber, splitFraction } from '@/features/formatting/helpers';
+import { currencyLabel, formatCurrency, formatDate, formatDateFull, formatInstant, formatInstantFull, formatNumber, splitAmount } from '@/features/formatting/helpers';
 import { tv } from '@/lib/cn';
 import { useAppStore } from '@/lib/store/store';
 import { Text } from './text';
@@ -61,14 +61,14 @@ const amountText = tv({
   variants: {
     size: {
       hero: { base: 'text-hero font-bold tracking-hero', cents: 'text-[22px] font-medium tracking-normal text-muted-foreground' },
-      row: { base: 'text-row font-semibold' },
+      row: { base: 'text-row font-medium' },
     },
   },
   defaultVariants: { size: 'row' },
 });
 
 export type AmountTextProps = Omit<CurrencyProps, 'format'> & {
-  /** `hero` renders the fraction smaller and muted ("€7,400" + ".75"), shrinks to fit one line and is never shortened. */
+  /** `hero` renders the fraction and currency label smaller and muted ("7,400" + ".75" + "€"), shrinks to fit one line and is never shortened. */
   size?: 'hero' | 'row';
   centsClassName?: string;
 };
@@ -82,12 +82,16 @@ export function AmountText({ value, currency, prefix = '', shorten = false, nega
   if (size === 'row') {
     return <Text {...textProps} className={styles.base({ className })}>{formatted}</Text>;
   }
-  const [whole, fraction, suffix] = splitFraction(formatted, numberFormat);
+  const { lead, symbolBefore, whole, fraction, symbolAfter } = splitAmount(formatted, currencyLabel(currency, currencyFormat), numberFormat);
+  const minor = styles.cents({ className: centsClassName });
+  const symbolGap = /\s$/.test(fraction || whole) ? '' : '\u2009';
   return (
     <Text numberOfLines={1} adjustsFontSizeToFit {...textProps} className={styles.base({ className })}>
+      {lead}
+      {!!symbolBefore && <Text className={minor}>{symbolBefore}</Text>}
       {whole}
-      {!!fraction && <Text className={styles.cents({ className: centsClassName })}>{fraction}</Text>}
-      {suffix}
+      {!!fraction && <Text className={minor}>{fraction}</Text>}
+      {!!symbolAfter && <Text className={minor}>{symbolGap + symbolAfter}</Text>}
     </Text>
   );
 }

@@ -51,19 +51,18 @@ export function InsightsEmpty({ count, selection, startDate, endDate }: PeriodPr
           <View className="h-1.5 rounded-full bg-accent" style={{ width: `${Math.min(count / INSIGHTS_MIN_TRANSACTIONS, 1) * 100}%` }} />
         </View>
         <Text className="text-sm/snug text-muted-foreground">{translate('stats.empty.body', { total: INSIGHTS_MIN_TRANSACTIONS })}</Text>
-        <View className="flex-row gap-2">
+        <View className="gap-2">
           <SolidButton
             color="primary"
             size="lg"
-            className="flex-1 rounded-full"
-            textClassName="font-semibold"
+            className="self-stretch rounded-full"
             label={translate('stats.empty.add')}
             onPress={() => router.push('/transactions/new')}
           />
           <SolidButton
             color="secondary"
             size="lg"
-            className="flex-1 rounded-full"
+            className="self-stretch rounded-full"
             label={translate('stats.empty.import')}
             onPress={() => router.push('/settings/import-export')}
           />

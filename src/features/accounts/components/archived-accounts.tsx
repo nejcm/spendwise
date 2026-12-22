@@ -25,7 +25,7 @@ export function ArchivedAccounts({ accounts }: { accounts: Account[] }) {
           <Archive size={18} strokeWidth={1.8} colorClassName="accent-muted-foreground" />
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="text-row font-medium">{translate('accounts.archived_count', { count: accounts.length })}</Text>
+          <Text className="text-row">{translate('accounts.archived_count', { count: accounts.length })}</Text>
           <Text className="text-meta text-muted-foreground" numberOfLines={1}>
             {accounts.map((account) => account.name).join(', ')}
           </Text>

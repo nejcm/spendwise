@@ -112,7 +112,7 @@ export default function PrefsStep({ onBack, onNext, onBeforeLanguageReload }: Pr
         {afterSample}
       </Text>
 
-      <Text accessibilityRole="header" className="pt-7 pb-3 text-[15px] font-semibold">{translate('settings.theme.title')}</Text>
+      <Text accessibilityRole="header" className="pt-7 pb-3 text-meta font-medium text-muted-foreground">{translate('settings.theme.title')}</Text>
       <ThemePicker />
 
       <Card className="mt-6 px-4.5">

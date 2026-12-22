@@ -62,23 +62,28 @@ describe('summarizeBalance', () => {
 });
 
 describe('allocationByType', () => {
-  it('groups positive balances by type, largest first', () => {
+  it('groups positive balances by type, largest first, then debts as one share', () => {
     const shares = allocationByType([
       { type: 'checking', baseBalance: 231_645 },
       { type: 'savings', baseBalance: 500_000 },
       { type: 'cash', baseBalance: 8_430 },
       { type: 'credit_card', baseBalance: -12_000 },
+      { type: 'checking', baseBalance: -8_000 },
     ]);
 
-    expect(shares.map(({ type }) => type)).toEqual(['savings', 'checking', 'cash']);
-    expect(shares.map(({ share }) => Math.round(share * 100))).toEqual([68, 31, 1]);
+    expect(shares.map(({ type }) => type)).toEqual(['savings', 'checking', 'cash', 'debt']);
+    expect(shares.map(({ share }) => Math.round(share * 1000))).toEqual([658, 305, 11, 26]);
   });
 
   it('sums accounts of the same type', () => {
     expect(allocationByType([{ type: 'cash', baseBalance: 1 }, { type: 'cash', baseBalance: 3 }])).toEqual([{ type: 'cash', share: 1 }]);
   });
 
-  it('is empty without a positive balance', () => {
-    expect(allocationByType([{ type: 'cash', baseBalance: 0 }, { type: 'credit_card', baseBalance: -5 }])).toEqual([]);
+  it('is all debt without a positive balance', () => {
+    expect(allocationByType([{ type: 'cash', baseBalance: 0 }, { type: 'credit_card', baseBalance: -5 }])).toEqual([{ type: 'debt', share: 1 }]);
+  });
+
+  it('is empty when every balance is zero', () => {
+    expect(allocationByType([{ type: 'cash', baseBalance: 0 }])).toEqual([]);
   });
 });

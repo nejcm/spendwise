@@ -25,7 +25,7 @@ export function PrivacyScreen() {
       <Card className="px-4">
         {OUTBOUND.map((item, index) => (
           <View key={item} className={cn('gap-1 py-3.5', index > 0 && 'border-t border-border')}>
-            <Text className="text-row font-medium">{translate(`privacy.${item}_title`)}</Text>
+            <Text className="text-row">{translate(`privacy.${item}_title`)}</Text>
             <Text className="text-meta text-muted-foreground">{translate(`privacy.${item}_body`)}</Text>
           </View>
         ))}

@@ -174,7 +174,7 @@ function FormHeader({ form, onClose }: { form: FormApi; onClose: () => void }) {
   const type = useStore(form.store, (s) => s.values.type);
   const options = [
     { value: 'expense', label: translate('scheduled.form.bill') },
-    { value: 'income', label: translate('common.income') },
+    { value: 'income', label: translate('transactions.income') },
   ] as const;
   const onChange = (next: FormValues['type']) => {
     form.setFieldValue('type', next);
@@ -213,7 +213,7 @@ function Amount({ form }: { form: FormApi }) {
               return (
                 <>
                   <FocusArea target={amountRef} className="max-w-full flex-row items-baseline justify-center gap-2 px-5">
-                    <Text className="text-3xl font-semibold text-muted-foreground">{CURRENCIES_MAP[currencyField.state.value].symbol}</Text>
+                    <Text className="text-3xl font-medium text-muted-foreground">{CURRENCIES_MAP[currencyField.state.value].symbol}</Text>
                     <Input
                       ref={amountRef}
                       value={field.state.value}
@@ -241,7 +241,7 @@ function Amount({ form }: { form: FormApi }) {
             className="mt-1 h-8.5 flex-row items-center gap-1.5 rounded-full bg-card pr-2.5 pl-1.25"
           >
             <FlagCircle currency={currencyField.state.value} size={24} />
-            <Text className="text-[13px] font-semibold">{currencyField.state.value}</Text>
+            <Text className="text-[13px] font-medium">{currencyField.state.value}</Text>
             <ChevronDown size={14} colorClassName="accent-muted-foreground" />
           </Pressable>
           <CurrencySheet
@@ -262,7 +262,7 @@ function FrequencyChips({ form }: { form: FormApi }) {
       name="frequency"
       children={(field) => (
         <View className="px-5 pt-4">
-          <Text className="pb-2.5 text-sm font-semibold">{translate('scheduled.repeats')}</Text>
+          <Text className="pb-2.5 text-meta font-medium text-muted-foreground">{translate('scheduled.repeats')}</Text>
           <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
             {FREQUENCY_OPTIONS.map((option) => {
               const selected = field.state.value === option.value;
@@ -273,7 +273,6 @@ function FrequencyChips({ form }: { form: FormApi }) {
                   accessibilityState={{ checked: selected }}
                   label={option.label}
                   selected={selected}
-                  tone="solid"
                   className={cn('h-11 px-4', !selected && 'bg-card')}
                   onPress={() => field.handleChange(option.value as ScheduledTransactionFrequency)}
                 />

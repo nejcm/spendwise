@@ -4,6 +4,7 @@ import { format as formatDateFns, isToday, isYesterday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import i18n from 'i18next';
 import { calendarDateToUnix, unixToCalendarDate, unixToDate } from '@/lib/date/helpers';
+import { localDateFormat } from '@/lib/date/labels';
 import { translate } from '@/lib/i18n';
 import { DEFAULT_DATE_FORMAT, DEFAULT_USER_CURRENCY } from '../../config';
 import { shortenNumberString } from '../../lib/number';
@@ -89,7 +90,7 @@ export function formatCurrency(
     ? shortenNumberString(amount, shortenAbove, fractionDigits)
     : formatNumber(amount, numberFormat, fractionDigits, Number.isInteger(amount) ? 0 : 2);
   const isCode = currencyFormat === 'code-before' || currencyFormat === 'code-after';
-  const currencyTxt = isCode ? curr : CURRENCIES_MAP[curr]?.symbol ?? DEFAULT_USER_CURRENCY;
+  const currencyTxt = currencyLabel(curr, currencyFormat);
   const space = isCode ? ' ' : '';
 
   if (isCurrencyBeforeNumber) {
@@ -98,18 +99,34 @@ export function formatCurrency(
   return `${formattedNumber}${space}${currencyTxt}`;
 }
 
-const FRACTION_PATTERNS = { stop: /\.\d+(?!.*\d)/, comma: /,\d+(?!.*\d)/ } as const;
-
-/** Splits a formatted amount around its fraction, e.g. "€7,400.75" → ["€7,400", ".75", ""]. */
-export function splitFraction(formatted: string, numberFormat: NumberFormat): [string, string, string] {
-  const match = FRACTION_PATTERNS[numberFormat.startsWith('comma') ? 'comma' : 'stop'].exec(formatted);
-  if (!match) return [formatted, '', ''];
-  const end = match.index + match[0].length;
-  return [formatted.slice(0, match.index), match[0], formatted.slice(end)];
+export function currencyLabel(currency: CurrencyKey, currencyFormat: CurrencyFormat): string {
+  const curr = currency?.length ? currency : DEFAULT_USER_CURRENCY;
+  return currencyFormat.startsWith('code') ? curr : CURRENCIES_MAP[curr]?.symbol ?? DEFAULT_USER_CURRENCY;
 }
 
+const FRACTION_PATTERNS = { stop: /\.\d+(?!.*\d)/, comma: /,\d+(?!.*\d)/ } as const;
+
+export type AmountParts = { lead: string; symbolBefore: string; whole: string; fraction: string; symbolAfter: string };
+
+/** Splits a formatted amount so its currency label and fraction can be styled apart, e.g. "-€7,400.75" → "-", "€", "7,400", ".75", "". */
+export function splitAmount(formatted: string, label: string, numberFormat: NumberFormat): AmountParts {
+  const at = formatted.lastIndexOf(label);
+  const isBefore = at >= 0 && /\d/.test(formatted.slice(at + label.length));
+  const number = at < 0 ? formatted : isBefore ? formatted.slice(at + label.length) : formatted.slice(0, at);
+  const match = FRACTION_PATTERNS[numberFormat.startsWith('comma') ? 'comma' : 'stop'].exec(number);
+  return {
+    lead: isBefore ? formatted.slice(0, at) : '',
+    symbolBefore: isBefore ? label : '',
+    whole: match ? number.slice(0, match.index) : number,
+    fraction: match ? number.slice(match.index) : '',
+    symbolAfter: at >= 0 && !isBefore ? label : '',
+  };
+}
+
+// Patterns with a year can be the user's chosen date format, which is kept as picked.
 function format(date: Date, displayFormat: string): string {
-  return formatDateFns(date, displayFormat, { locale: i18n.resolvedLanguage === 'de' ? de : enUS });
+  const pattern = displayFormat.includes('y') ? displayFormat : localDateFormat(displayFormat);
+  return formatDateFns(date, pattern, { locale: i18n.resolvedLanguage === 'de' ? de : enUS });
 }
 
 function formatRelativeOrDate(date: Date, displayFormat?: string): string {

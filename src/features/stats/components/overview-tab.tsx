@@ -9,7 +9,7 @@ import { AmountText, Card, getPressedStyle, Text } from '@/components/ui';
 import { getBudgetState } from '@/components/ui/budget-state';
 import { ArrowDown, ArrowUp, Bot, ChevronRight } from '@/components/ui/icon';
 import { setAiDraftQuestion } from '@/features/ai/store';
-import { categoryIcon, categoryName, periodMonthName } from '@/features/categories/helpers';
+import { categoryName, periodMonthName } from '@/features/categories/helpers';
 import { useBudgetColors, useFormatMoney } from '@/features/categories/hooks';
 import { SHORTEN_ROW, SHORTEN_TIGHT } from '@/features/formatting/constants';
 import { formatDateFull, formatNumber } from '@/features/formatting/helpers';
@@ -123,7 +123,7 @@ function StatTile({ label, value, className }: { label: string; value: string; c
   return (
     <View className="flex-1 rounded-tile bg-card-2 px-3 py-2.5">
       <Text className="text-xs text-muted-foreground" numberOfLines={1}>{label}</Text>
-      <Text className={cn('text-row font-semibold tabular-nums', className)} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      <Text className={cn('text-row font-medium tabular-nums', className)} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
     </View>
   );
 }
@@ -182,8 +182,8 @@ function PeriodTrend({ selection, startDate, endDate }: Pick<PeriodProps, 'selec
       >
         {bars.map((bar, i) => (
           <View key={bar.start} className="flex-1 flex-row items-end justify-center gap-0.75" style={{ opacity: isSplit || i === last ? 1 : PAST_OPACITY }}>
-            <View className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: heightOf(bar.expense), backgroundColor: i === last ? colors[getBudgetState(bar.expense, budget)] : colors.normal }} />
-            <View className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: heightOf(bar.income), backgroundColor: colors.muted }} />
+            <View className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: heightOf(bar.expense), backgroundColor: i === last ? colors[getBudgetState(bar.expense, budget)] : colors.past }} />
+            <View className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: heightOf(bar.income), backgroundColor: colors.muted, opacity: !isSplit && i === last ? PAST_OPACITY : 1 }} />
           </View>
         ))}
         {!!budget && width > 0 && (
@@ -201,17 +201,17 @@ function PeriodTrend({ selection, startDate, endDate }: Pick<PeriodProps, 'selec
       </View>
       <View className="flex-row items-center gap-3">
         <LegendDot color={colors.normal} label={translate('common.expenses')} />
-        <LegendDot color={colors.muted} label={translate('common.income')} />
+        <LegendDot color={colors.muted} opacity={isSplit ? 1 : PAST_OPACITY} label={translate('common.income')} />
         {!!meta && <Text className="flex-1 text-right text-[11px] text-muted-foreground" numberOfLines={1}>{meta}</Text>}
       </View>
     </View>
   );
 }
 
-function LegendDot({ color, label }: { color: string; label: string }) {
+function LegendDot({ color, label, opacity }: { color: string; label: string; opacity?: number }) {
   return (
     <View className="flex-row items-center gap-1.5">
-      <View className="size-2 rounded-xs" style={{ backgroundColor: color }} />
+      <View className="size-2 rounded-xs" style={{ backgroundColor: color, opacity }} />
       <Text className="text-[11px] text-muted-foreground">{label}</Text>
     </View>
   );
@@ -260,16 +260,16 @@ function WhereItWent({ selection, startDate, endDate, prevRange, prevLabel, onSh
             >
               <View className="size-2.5 rounded-[3px]" style={{ backgroundColor: c.category_color }} />
               <Text className="flex-1 text-row" numberOfLines={1}>
-                {`${categoryIcon(c.category_id, c.category_icon, c.category_name)} ${categoryName(c.category_id, c.category_name)}`}
+                {categoryName(c.category_id, c.category_name)}
               </Text>
               {prevSpend
-                ? <ChangeBadge spent={c.expense_total} prevSpent={prev} decimals={0} />
+                ? <ChangeBadge spent={c.expense_total} prevSpent={prev} decimals={0} plain />
                 : (
                     <Text className="w-13 text-right text-meta text-muted-foreground tabular-nums">
                       {`${formatNumber((c.expense_total / total) * 100, numberFormat, 1)}%`}
                     </Text>
                   )}
-              <Text className="min-w-21 text-right text-row font-semibold tabular-nums">{format(c.expense_total, undefined, SHORTEN_ROW)}</Text>
+              <Text className="min-w-21 text-right text-row font-medium tabular-nums">{format(c.expense_total, undefined, SHORTEN_ROW)}</Text>
             </Pressable>
           );
         })}
@@ -288,13 +288,13 @@ const CHANGE_TONE = {
   flat: { badge: 'border-muted-foreground/25 bg-muted-foreground/10', text: 'text-muted-foreground', icon: 'accent-muted-foreground' },
 };
 
-function ChangeBadge({ spent, prevSpent, decimals }: { spent: number; prevSpent: number; decimals: number }) {
+function ChangeBadge({ spent, prevSpent, decimals, plain }: { spent: number; prevSpent: number; decimals: number; plain?: boolean }) {
   const numberFormat = useAppStore.use.numberFormat();
   const ratio = prevSpent === 0 ? null : (spent - prevSpent) / prevSpent;
   const tone = CHANGE_TONE[ratio == null || ratio > 0 ? 'up' : ratio < 0 ? 'down' : 'flat'];
   const Arrow = ratio == null || ratio === 0 ? null : ratio > 0 ? ArrowUp : ArrowDown;
   return (
-    <View className={cn('flex-row items-center gap-0.5 rounded-full border px-1.5 py-0.5', tone.badge)}>
+    <View className={cn('flex-row items-center gap-0.5', !plain && 'rounded-full border px-1.5 py-0.5', !plain && tone.badge)}>
       {Arrow && <Arrow size={11} colorClassName={tone.icon} />}
       <Text className={cn('text-xs tabular-nums', tone.text)}>
         {ratio == null ? translate('stats.new_spend') : `${ratio === 0 ? '±' : ''}${formatNumber(Math.abs(ratio) * 100, numberFormat, decimals)}%`}

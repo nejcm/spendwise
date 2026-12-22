@@ -44,17 +44,24 @@ export function HomeScreen() {
       <View className="px-5 pt-4 pb-6">
         <HomeHeader isEmpty={!isLoading && isEmpty} />
         {!isLoading && (
-          <View className="mt-5">
-            <BalanceCard isEmpty={isEmpty} />
+          <View className="mt-5 gap-6">
             {isEmpty
-              ? <SetupChecklist accountCount={accounts.length} hasTransactions={false} />
+              ? (
+                  <>
+                    <BalanceCard isEmpty />
+                    <SetupChecklist accountCount={accounts.length} hasTransactions={false} />
+                  </>
+                )
               : (
                   <>
-                    <MonthBudgetCard />
+                    <View className="gap-3">
+                      <BalanceCard isEmpty={false} />
+                      <MonthBudgetCard />
+                    </View>
                     <QuickActions />
                     <SetupChecklist accountCount={accounts.length} hasTransactions />
                     <InsightCard />
-                    {homeScreenChart === 'category_spending' && <View className="mt-3.5"><CategorySpendingChartCard /></View>}
+                    {homeScreenChart === 'category_spending' && <CategorySpendingChartCard />}
                     {accounts.length > 0 && <AccountsCarousel accounts={accounts} />}
                     {nextBill && <NextBillRow bill={nextBill} />}
                     {recent.length > 0 && <RecentActivity transactions={recent} />}

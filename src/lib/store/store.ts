@@ -127,6 +127,24 @@ function getLocaleCurrency(): CurrencyKey {
   return code && code in CURRENCIES_MAP ? code as CurrencyKey : DEFAULT_USER_CURRENCY;
 }
 
+function getLocaleNumberFormat(): NumberFormat {
+  return getLocales()[0]?.decimalSeparator === ',' ? 'comma-space' : 'stop-space';
+}
+
+function getLocaleDateFormat(): DateFormat {
+  return getLocales()[0]?.languageCode === 'de' ? 'dd.MM.yyyy' : DEFAULT_DATE_FORMAT;
+}
+
+function getLocaleCurrencyFormat(currency: CurrencyKey): CurrencyFormat {
+  try {
+    const sample = new Intl.NumberFormat(getLocales()[0]?.languageTag, { style: 'currency', currency }).format(1);
+    return /^\d/.test(sample) ? 'symbol-after' : 'symbol-before';
+  }
+  catch {
+    return 'symbol-after';
+  }
+}
+
 function getDefaultState(): AppState {
   const currency = getLocaleCurrency();
   return {
@@ -135,9 +153,9 @@ function getDefaultState(): AppState {
       avatar: 0,
     },
     currency,
-    currencyFormat: 'symbol-after',
-    dateFormat: DEFAULT_DATE_FORMAT,
-    numberFormat: 'stop',
+    currencyFormat: getLocaleCurrencyFormat(currency),
+    dateFormat: getLocaleDateFormat(),
+    numberFormat: getLocaleNumberFormat(),
     monthStartDay: 1,
     theme: 'system',
     colorTheme: 'spendwise',

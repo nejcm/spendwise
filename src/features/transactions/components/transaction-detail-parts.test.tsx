@@ -73,6 +73,16 @@ describe('transaction detail parts', () => {
     expect(screen.getByText(note).props.numberOfLines).toBeUndefined();
   });
 
+  it('skips the note row when the short note is already the title', () => {
+    render(<DetailRows transaction={txn({ type: 'expense', is_adjustment: 0, note: 'Lunch' })} />);
+    expect(screen.queryByText('Lunch')).toBeNull();
+  });
+
+  it('keeps the note row when a merchant is the title', () => {
+    render(<DetailRows transaction={txn({ type: 'expense', is_adjustment: 0, note: 'Lunch', merchant_name: 'Cafe' })} />);
+    expect(screen.getByText('Lunch')).toBeOnTheScreen();
+  });
+
   it('shows one chip per tag and opens only the tapped tag over all time', () => {
     const trip = txn({ id: 'trip', type: 'expense', is_adjustment: 0, amount: -2000, baseAmount: 2000, tags: ['Lisbon', 'Work'] });
     const office = txn({ id: 'office', type: 'expense', is_adjustment: 0, amount: -9900, baseAmount: 9900, tags: ['Work'] });

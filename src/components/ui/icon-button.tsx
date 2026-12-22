@@ -44,7 +44,7 @@ const iconButton = tv({
   },
 });
 
-const COMPACT_SIZE: Partial<Record<string, string>> = { sm: 'size-7', md: 'size-9', lg: 'size-11', xl: 'size-14' };
+const COMPACT_SIZE: Partial<Record<string, string>> = { md: 'size-10', lg: 'size-11', xl: 'size-14' };
 
 type ButtonVariants = VariantProps<typeof iconButton>;
 export type IconButtonProps = {

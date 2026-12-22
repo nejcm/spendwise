@@ -97,7 +97,7 @@ function GlobalBudgetForm({ currentBudget, onSuccess }: { currentBudget: GlobalB
           return (
             <>
               <FocusArea target={amountRef} className="flex-row items-baseline justify-center gap-0.5 pt-5.5">
-                <Text className="text-[28px] font-semibold text-muted-foreground">{CURRENCIES_MAP[currency].symbol}</Text>
+                <Text className="text-[28px] font-medium text-muted-foreground">{CURRENCIES_MAP[currency].symbol}</Text>
                 <Input
                   ref={amountRef}
                   sheet

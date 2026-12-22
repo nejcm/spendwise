@@ -43,7 +43,6 @@ export function ActivityEmpty() {
             <SolidButton
               color="primary"
               size="lg"
-              textClassName="font-semibold"
               label={translate('transactions.empty.add')}
               iconLeft={<Plus size={20} colorClassName="accent-primary-foreground" />}
               onPress={() => router.push('/transactions/new')}

@@ -21,7 +21,7 @@ export function AccountsCarousel({ accounts }: { accounts: AccountWithBalance[] 
 
   return (
     <View>
-      <SectionHeader title={translate('settings.accounts')} onSeeAll={() => router.push('/accounts')} className="px-0 pt-5.5 pb-2.5" titleClassName="text-header-title font-semibold text-foreground" />
+      <SectionHeader title={translate('settings.accounts')} onSeeAll={() => router.push('/accounts')} className="px-0 pt-0 pb-2.5" titleClassName="text-header-title font-semibold text-foreground" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={defaultStyles.transparentBg} className="-mr-5" contentContainerClassName="gap-2.5 pr-5">
         {accounts.map((account) => {
           const net = netChanges[account.id] ?? 0;
@@ -39,7 +39,11 @@ export function AccountsCarousel({ accounts }: { accounts: AccountWithBalance[] 
               </View>
               <View>
                 {!isCompact && <Text className="text-meta text-muted-foreground" numberOfLines={1}>{account.name}</Text>}
-                <FormattedCurrency value={net} prefix={net > 0 ? '+' : ''} currency={currency} className={cn('text-header-title font-medium', net > 0 && 'text-positive')} numberOfLines={1} adjustsFontSizeToFit />
+                <FormattedCurrency value={account.baseBalance} currency={currency} className="text-header-title font-medium" numberOfLines={1} adjustsFontSizeToFit />
+                <Text className={cn('text-xs', net > 0 ? 'text-positive' : 'text-muted-foreground')} numberOfLines={1}>
+                  <FormattedCurrency value={net} prefix={net > 0 ? '+' : ''} currency={currency} shorten className={cn('text-xs', net > 0 ? 'text-positive' : 'text-muted-foreground')} />
+                  {` ${translate('accounts.this_month')}`}
+                </Text>
               </View>
             </Pressable>
           );

@@ -116,7 +116,7 @@ export default function AccountStep({ onBack, onNext }: AccountStepProps) {
           className="mr-4 h-7.5 flex-row items-center gap-1.5 rounded-full bg-card-2 pr-2.5 pl-1"
         >
           <FlagCircle currency={currency} size={22} />
-          <Text className="text-meta font-semibold">{currency}</Text>
+          <Text className="text-meta font-medium">{currency}</Text>
         </Pressable>
       </Card>
 

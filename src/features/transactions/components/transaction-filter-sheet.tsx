@@ -88,7 +88,6 @@ export function TransactionFilterSheet({ ref, filters, countFor, onApply }: Tran
                 {activeAccounts.map((account) => (
                   <Chip
                     key={account.id}
-                    tone="solid"
                     label={account.name}
                     icon={account.icon}
                     selected={draft.accountIds.includes(account.id)}
@@ -107,7 +106,6 @@ export function TransactionFilterSheet({ ref, filters, countFor, onApply }: Tran
             {categories.map((category) => (
               <Chip
                 key={category.id}
-                tone="solid"
                 label={category.name}
                 icon={category.icon}
                 selected={draft.categoryIds.includes(category.id)}
@@ -126,7 +124,6 @@ export function TransactionFilterSheet({ ref, filters, countFor, onApply }: Tran
                 {tagNames.map((tag) => (
                   <Chip
                     key={tagKey(tag)}
-                    tone="solid"
                     label={tag}
                     selected={draft.tags.some((t) => tagKey(t) === tagKey(tag))}
                     onPress={() => patch({ tags: toggleTag(draft.tags, tag) })}
@@ -153,7 +150,6 @@ export function TransactionFilterSheet({ ref, filters, countFor, onApply }: Tran
             color="primary"
             size="lg"
             className="flex-1"
-            textClassName="font-semibold"
             label={count === 1 ? translate('transactions.filter.show_one') : translate('transactions.filter.show_many', { count })}
             onPress={() => onApply(fromDraft(draft))}
           />
@@ -166,7 +162,7 @@ export function TransactionFilterSheet({ ref, filters, countFor, onApply }: Tran
 function SectionTitle({ title, aside }: { title: string; aside?: string }) {
   return (
     <View className="flex-row items-baseline justify-between pt-5 pb-2.5">
-      <Text className="text-sm font-semibold">{title}</Text>
+      <Text className="text-meta font-medium text-muted-foreground">{title}</Text>
       {aside && <Text className="text-meta text-muted-foreground">{aside}</Text>}
     </View>
   );

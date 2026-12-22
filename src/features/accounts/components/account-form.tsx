@@ -135,7 +135,7 @@ function IdentityCard({ form }: { form: AccountFormApi }) {
                   renderSelectedItem={(item) => (
                     <View className="flex-row items-center gap-2 py-1">
                       <View className="size-5 rounded-full border border-border" style={{ backgroundColor: String(item?.value || field.state.value || DEFAULT_COLOR) }} />
-                      <Text className="text-row font-medium">{translate('accounts.color')}</Text>
+                      <Text className="text-row">{translate('accounts.color')}</Text>
                       <ChevronRight size={16} colorClassName="accent-muted-foreground" />
                     </View>
                   )}

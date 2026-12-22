@@ -14,7 +14,7 @@ export function ToggleRow({ title, description, checked, onChange, className }: 
   return (
     <ListRow
       className={cn('gap-4 py-3.5', className)}
-      title={<Text className="text-row font-medium">{title}</Text>}
+      title={<Text className="text-row">{title}</Text>}
       meta={<Text className="text-meta text-muted-foreground">{description}</Text>}
       checked={checked}
       onPress={() => onChange(!checked)}

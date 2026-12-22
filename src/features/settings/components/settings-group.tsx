@@ -28,7 +28,7 @@ export function SettingsGroup({ title, rows }: { title: string; rows: SettingsRo
                 <row.icon size={20} colorClassName={row.danger ? 'accent-negative' : 'accent-foreground'} />
               </IconTile>
             )}
-            title={row.danger ? <Text className="text-row font-medium text-negative">{row.title}</Text> : row.title}
+            title={row.danger ? <Text className="text-row text-negative">{row.title}</Text> : row.title}
             meta={row.meta ?? undefined}
             trailing={row.trailing}
             checked={row.checked}

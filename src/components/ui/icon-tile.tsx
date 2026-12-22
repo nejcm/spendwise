@@ -1,13 +1,13 @@
 import type { VariantProps } from 'tailwind-variants';
 import * as React from 'react';
 import { View } from 'react-native';
-import { tv } from '@/lib/cn';
+import { cn, tv } from '@/lib/cn';
 import { hexWithOpacity } from '@/lib/theme/colors';
 import { Text } from './text';
 
 const iconTile = tv({
   slots: {
-    base: 'items-center justify-center overflow-hidden bg-card-2',
+    base: 'items-center justify-center overflow-hidden dark:bg-card-2',
     emoji: 'text-center',
   },
   variants: {
@@ -21,7 +21,7 @@ const iconTile = tv({
 });
 
 export type IconTileProps = VariantProps<typeof iconTile> & {
-  /** Hex hue; the tile shows it at ~15% alpha. */
+  /** Hex hue; the tile shows it at ~10% alpha. */
   color?: string | null;
   icon?: string | null;
   className?: string;
@@ -30,8 +30,11 @@ export type IconTileProps = VariantProps<typeof iconTile> & {
 
 export function IconTile({ color, icon, size, className, children }: IconTileProps) {
   const styles = iconTile({ size });
+  const tint = hexWithOpacity(color, 26);
   return (
-    <View className={styles.base({ className })} style={{ backgroundColor: hexWithOpacity(color, 26) }}>
+    <View className={styles.base({ className: cn(!tint && 'bg-card-2', className) })}>
+      {/* A separate layer so dark mode tints the grey tile instead of the near-black page, which turns hues muddy. */}
+      {!!tint && <View className="absolute inset-0" style={{ backgroundColor: tint }} />}
       {children ?? <Text className={styles.emoji()}>{icon}</Text>}
     </View>
   );

@@ -89,7 +89,7 @@ export const ACCENT_VARIABLES: Record<AccentType, AccentVariables> = {
   spendwise: {
     bg: 'bg-[#6b4fd8] dark:bg-[#d4f05a]',
     light: { accent: '#6b4fd8', accentForeground: '#ffffff', accentSoft: '#efeafc', accentLine: '#ddd3f7' },
-    dark: { accent: '#d4f05a', accentForeground: '#111214', accentSoft: '#1b1f12', accentLine: '#38421c' },
+    dark: { accent: '#d4f05a', accentForeground: '#111214', accentSoft: '#222327', accentLine: '#34353b' },
   },
   black: {
     bg: 'bg-[#111827] dark:bg-[#e5e7eb]',

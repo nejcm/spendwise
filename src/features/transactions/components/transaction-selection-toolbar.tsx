@@ -28,7 +28,7 @@ export function TransactionSelectionToolbar({ selectedCount, onClear, onDelete }
           ? [{
               label: translate('common.delete'),
               onPress: onDelete,
-              className: 'text-danger-600',
+              className: 'text-danger',
               icon: <TrashIcon size={16} colorClassName="accent-red-600" className="mr-2" />,
             }]
           : []}

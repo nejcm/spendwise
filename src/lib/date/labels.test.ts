@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { getPeriodLabel } from '@/lib/date/labels';
 
 describe('getPeriodLabel', () => {
@@ -21,5 +22,16 @@ describe('getPeriodLabel', () => {
 
   it('labels other fixed days as a formatted date', () => {
     expect(getPeriodLabel({ mode: 'day', date: '2026-03-20' })).toBe('Mar 20, 2026');
+  });
+
+  it('puts the day first in German', async () => {
+    await i18n.changeLanguage('de');
+    try {
+      expect(getPeriodLabel({ mode: 'day', date: '2026-03-20' })).toBe('20. März 2026');
+      expect(getPeriodLabel({ mode: 'custom', startDate: '2026-03-02', endDate: '2026-03-08' })).toBe('2. März – 8. März');
+    }
+    finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });

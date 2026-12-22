@@ -1,6 +1,6 @@
 import type { CurrencyFormat, NumberFormat } from './constants';
 import i18n from 'i18next';
-import { formatCurrency, formatDateFull, formatInstantFull, formatNumber, splitFraction } from './helpers';
+import { formatCurrency, formatDateFull, formatInstantFull, formatNumber, splitAmount } from './helpers';
 
 const number = 1234.56;
 const negativeNumber = -1234.56;
@@ -24,7 +24,8 @@ describe('formatting helpers', () => {
     expect(formatDateFull(day, 'EEEE, MMM d')).toBe('Thursday, Oct 15');
     await i18n.changeLanguage('de');
     try {
-      expect(formatDateFull(day, 'EEEE, MMM d')).toBe('Donnerstag, Okt. 15');
+      expect(formatDateFull(day, 'EEEE, MMM d')).toBe('Donnerstag, 15. Okt.');
+      expect(formatDateFull(day, 'MMM d, yyyy')).toBe('Okt. 15, 2026');
       expect(formatDateFull(day, 'dd.MM.yyyy')).toBe('15.10.2026');
     }
     finally {
@@ -227,14 +228,16 @@ describe('formatting helpers', () => {
   });
 
   it.each([
-    ['€7,400.75', 'stop-space', ['€7,400', '.75', '']],
-    ['-€7,400.75', 'stop-space', ['-€7,400', '.75', '']],
-    ['€7,400', 'stop-space', ['€7,400', '', '']],
-    ['7.400,75€', 'comma-space', ['7.400', ',75', '€']],
-    ['7.400€', 'comma-space', ['7.400€', '', '']],
-    ['USD 1234.5', 'stop', ['USD 1234', '.5', '']],
-    ['1234,56 USD', 'comma', ['1234', ',56', ' USD']],
-  ])('splits %p (%p) around its fraction', (formatted: string, numberFormat: NumberFormat, expected: string[]) => {
-    expect(splitFraction(formatted, numberFormat)).toEqual(expected);
+    ['€7,400.75', '€', 'stop-space', ['', '€', '7,400', '.75', '']],
+    ['-€7,400.75', '€', 'stop-space', ['-', '€', '7,400', '.75', '']],
+    ['€7,400', '€', 'stop-space', ['', '€', '7,400', '', '']],
+    ['+7.400,75€', '€', 'comma-space', ['', '', '+7.400', ',75', '€']],
+    ['7.400€', '€', 'comma-space', ['', '', '7.400', '', '€']],
+    ['USD 1234.5', 'USD', 'stop', ['', 'USD', ' 1234', '.5', '']],
+    ['1234,56 USD', 'USD', 'comma', ['', '', '1234', ',56 ', 'USD']],
+    ['1234.56', '€', 'stop', ['', '', '1234', '.56', '']],
+  ])('splits %p around label %p (%p)', (formatted: string, label: string, numberFormat: NumberFormat, expected: string[]) => {
+    const { lead, symbolBefore, whole, fraction, symbolAfter } = splitAmount(formatted, label, numberFormat);
+    expect([lead, symbolBefore, whole, fraction, symbolAfter]).toEqual(expected);
   });
 });

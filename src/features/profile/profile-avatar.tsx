@@ -1,5 +1,6 @@
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import * as React from 'react';
+import { useUniwind } from 'uniwind';
 import { Image, ModalSheet, Pressable, Text, useModalSheet, User, View } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { translate } from '@/lib/i18n';
@@ -9,6 +10,7 @@ import { AVATAR_COLORS, AVATARS_LIST, getAvatar } from '.';
 
 export function ProfileAvatar({ size, className }: { size: number; className?: string }) {
   const { name, avatar, avatarColor } = useAppStore.use.profile();
+  const isDark = useUniwind().theme === 'dark';
   const dimensions = { width: size, height: size };
 
   if (avatar > 0) {
@@ -23,7 +25,7 @@ export function ProfileAvatar({ size, className }: { size: number; className?: s
   return (
     <View
       className={cn('items-center justify-center rounded-full', className)}
-      style={{ ...dimensions, backgroundColor: avatarColor ?? AVATAR_COLORS[0] }}
+      style={{ ...dimensions, backgroundColor: avatarColor ?? AVATAR_COLORS[isDark ? 1 : 0] }}
     >
       {initial
         ? <Text className="font-bold text-gray-900" style={{ fontSize: size * 0.4, lineHeight: size * 0.5 }}>{initial}</Text>
@@ -34,8 +36,9 @@ export function ProfileAvatar({ size, className }: { size: number; className?: s
 
 export function AvatarPicker({ className }: { className?: string }) {
   const { avatar, avatarColor } = useAppStore.use.profile();
+  const isDark = useUniwind().theme === 'dark';
   const modal = useModalSheet();
-  const color = avatarColor ?? AVATAR_COLORS[0];
+  const color = avatarColor ?? AVATAR_COLORS[isDark ? 1 : 0];
 
   return (
     <View className={cn('items-center gap-4.5', className)}>

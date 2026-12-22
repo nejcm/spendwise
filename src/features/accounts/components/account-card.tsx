@@ -28,7 +28,7 @@ export function AccountCard({ account, monthDelta, onPress }: AccountCardProps) 
     >
       <IconTile size="lg" icon={account.icon || '💵'} color={account.color ?? ACCOUNT_TYPE_COLORS[account.type]} />
       <View className="min-w-0 flex-1">
-        <Text className="text-base font-semibold" numberOfLines={1}>{account.name}</Text>
+        <Text className="text-base" numberOfLines={2}>{account.name}</Text>
         <Text className="text-meta text-muted-foreground" numberOfLines={1}>{`${ACCOUNT_TYPE_LABELS[account.type]} · ${account.currency}`}</Text>
       </View>
       <View className="shrink-0 items-end">

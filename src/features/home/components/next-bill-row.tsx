@@ -23,16 +23,16 @@ export function NextBillRow({ bill }: { bill: NextBill }) {
 
   return (
     <View>
-      <SectionHeader title={translate('home.upcoming')} onSeeAll={() => router.push('/scheduled')} className="px-0 pt-6 pb-1" titleClassName="text-header-title font-semibold text-foreground" />
+      <SectionHeader title={translate('home.upcoming')} onSeeAll={() => router.push('/scheduled')} className="px-0 pt-0 pb-1" titleClassName="text-header-title font-semibold text-foreground" />
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push('/scheduled')}
         style={getPressedStyle}
-        className={cn('flex-row items-center gap-3', isCompact ? 'min-h-12 py-1' : 'min-h-15 py-2')}
+        className={cn('flex-row items-center gap-3', isCompact ? 'min-h-13.5 py-1.5' : 'min-h-15 py-2')}
       >
         <IconTile size={isCompact ? 'sm' : 'md'} icon={rule.category_icon} color={rule.category_color} />
         <View className="min-w-0 flex-1">
-          <Text className="text-row font-medium" numberOfLines={1}>{rule.note || rule.category_name}</Text>
+          <Text className="text-row" numberOfLines={1}>{rule.note || rule.category_name}</Text>
           <Text className={cn('text-meta', daysUntil <= 1 ? 'text-warning-700 dark:text-warning-400' : 'text-muted-foreground')} numberOfLines={1}>
             {translate('home.next_bill.due', { when: dueLabel(daysUntil) })}
           </Text>

@@ -142,7 +142,7 @@ export function Input({ ref, ...props }: InputProps & { ref?: React.Ref<NTextInp
         <TextInput
           testID={testID}
           ref={ref}
-          placeholderTextColor="#6b7280"
+          placeholderTextColorClassName="accent-muted-foreground"
           onBlur={onBlur}
           onFocus={onFocus}
           {...inputProps}

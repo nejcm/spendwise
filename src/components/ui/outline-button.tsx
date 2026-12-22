@@ -49,9 +49,9 @@ const outlineButton = tv({
         indicator: 'text-warning-600',
       },
       'danger': {
-        container: 'border-danger-600 bg-transparent',
-        label: 'text-danger-600',
-        indicator: 'text-danger-600',
+        container: 'border-danger bg-transparent',
+        label: 'text-danger',
+        indicator: 'text-danger',
       },
     },
     disabled: {

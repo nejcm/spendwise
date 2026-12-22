@@ -16,6 +16,7 @@
     "budget_per_month": "budget {{amount}} / month",
     "color": "Color",
     "create": "Create account",
+    "debts": "Debts",
     "delete_account": "Delete account",
     "delete_blocked": "This account has transactions or recurring rules now, so it can't be deleted. Archive it instead.",
     "delete_confirm": "Delete {{name}}? It has no transactions besides its opening balance. This can't be undone.",
@@ -1013,7 +1014,6 @@
       "fx_note": "Rate from the day you paid. Your bank may have charged a slightly different amount — tap the amount to correct it.",
       "never_edited": "Added {{date}} · never edited",
       "paid": "Paid {{amount}}",
-      "rate_on": "{{rate}} on {{date}}",
       "repeats": "Repeats",
       "repeats_value": "{{frequency}} · next {{date}}",
       "where": "Where"
@@ -1068,7 +1068,6 @@
       "to": "To"
     },
     "form": {
-      "add_location": "Add location",
       "add_tag": "Add tag",
       "all_categories": "All categories",
       "amount_error": "Enter an amount",
@@ -1077,7 +1076,6 @@
       "from": "From",
       "load_error": "Accounts and categories could not be loaded.",
       "merchant": "Merchant",
-      "note_placeholder": "Add a note",
       "save_add_another": "Save & add another",
       "to": "To",
       "toggle_sign": "Toggle sign",

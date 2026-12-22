@@ -43,19 +43,18 @@ function ScopeSheetBody({ scope, accounts, onApply }: ScopeSheetBodyProps) {
       <Text className="mt-1 text-meta text-muted-foreground">{translate('ai.scope_focus_hint')}</Text>
       <View className="mt-3 flex-row flex-wrap gap-2">
         {FOCUS_PERIODS.map(({ period, label }) => (
-          <Chip key={period.mode} label={label} tone="solid" selected={draft.period.mode === period.mode} onPress={() => setDraft({ ...draft, period })} />
+          <Chip key={period.mode} label={label} selected={draft.period.mode === period.mode} onPress={() => setDraft({ ...draft, period })} />
         ))}
       </View>
       <Text className="mt-6 text-row font-semibold">{translate('ai.scope_accounts')}</Text>
       <Text className="mt-1 text-meta text-muted-foreground">{translate('ai.scope_accounts_hint')}</Text>
       <View className="mt-3 flex-row flex-wrap gap-2">
-        <Chip label={translate('ai.scope_all_accounts')} tone="solid" selected={allPicked} onPress={() => setDraft({ ...draft, accountIds: 'all' })} />
+        <Chip label={translate('ai.scope_all_accounts')} selected={allPicked} onPress={() => setDraft({ ...draft, accountIds: 'all' })} />
         {accounts.map((account) => (
           <Chip
             key={account.id}
             label={account.name}
             icon={account.icon ?? undefined}
-            tone="solid"
             selected={!allPicked && draft.accountIds.includes(account.id)}
             onPress={() => setDraft({ ...draft, accountIds: toggleScopeAccount(draft.accountIds, account.id) })}
           />

@@ -33,13 +33,13 @@ export function ListRow({ title, meta, icon, trailing, chevron = false, checked,
       accessibilityState={checked !== undefined ? { checked } : undefined}
       onPress={onPress ?? (focusInput && (() => focusInput.current?.focus()))}
       style={(state) => getPressedStyle(state, style, !!onPress)}
-      className={cn('flex-row items-center gap-3', isCompact ? 'min-h-12 py-1' : 'min-h-16 py-2', className)}
+      className={cn('flex-row items-center gap-3', isCompact ? 'min-h-14 py-1.5' : 'min-h-16 py-2', className)}
       {...props}
     >
       {icon}
       <View className="min-w-0 flex-1">
-        {typeof title === 'string' ? <Text className="text-row font-medium" numberOfLines={1}>{title}</Text> : title}
-        {typeof meta === 'string' ? <Text className="text-meta text-muted-foreground" numberOfLines={1}>{meta}</Text> : meta}
+        {typeof title === 'string' ? <Text className="text-row" numberOfLines={2}>{title}</Text> : title}
+        {typeof meta === 'string' ? <Text className="text-meta text-muted-foreground" numberOfLines={2}>{meta}</Text> : meta}
       </View>
       {trailing}
       {checked !== undefined && <SwitchIcon checked={checked} />}

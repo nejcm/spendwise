@@ -108,7 +108,7 @@ function EditRow({ category, onPress, onDelete }: { category: Category; onPress:
       <Pressable accessibilityRole="button" onPress={onPress} style={getPressedStyle} className="min-w-0 flex-1 flex-row items-center gap-3">
         <IconTile size="sm" className="size-9 rounded-[11px]" color={category.color} icon={categoryIcon(category.id, category.icon, category.name)} />
         <View className="min-w-0 flex-1">
-          <Text className="text-[15px] font-medium" numberOfLines={1}>{category.name}</Text>
+          <Text className="text-[15px]" numberOfLines={1}>{category.name}</Text>
           <Text className="text-meta text-muted-foreground" numberOfLines={1}>{meta}</Text>
         </View>
       </Pressable>

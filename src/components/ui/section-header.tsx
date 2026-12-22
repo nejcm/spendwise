@@ -17,7 +17,7 @@ export type SectionHeaderProps = {
 export function SectionHeader({ title, onSeeAll, actionLabel, className, titleClassName }: SectionHeaderProps) {
   const isCompact = useAppStore.use.density() === 'compact';
   return (
-    <View className={cn('flex-row items-center justify-between px-1', isCompact ? 'pt-3 pb-1.5' : 'pt-5 pb-2', className)}>
+    <View className={cn('flex-row items-center justify-between px-1', isCompact ? 'pt-4 pb-2' : 'pt-5 pb-2', className)}>
       <Text accessibilityRole="header" className={cn('text-meta font-medium text-muted-foreground', titleClassName)}>{title}</Text>
       {onSeeAll && (
         <Pressable accessibilityRole="button" onPress={onSeeAll} hitSlop={8}>

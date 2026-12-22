@@ -30,7 +30,7 @@ export const buttonTv = tv({
         indicator: 'accent-foreground',
       },
       'secondary': {
-        container: 'border border-edge bg-card',
+        container: 'border border-border bg-card',
         label: 'text-foreground',
         indicator: 'accent-foreground',
       },
@@ -121,8 +121,12 @@ export const buttonTv = tv({
 const BUTTON_SIZES = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
 type ButtonSize = (typeof BUTTON_SIZES)[number];
 
+const MIN_COMPACT_INDEX = BUTTON_SIZES.indexOf('sm');
+
+/** Compact drops one size step, but never below `sm`, so buttons stay comfortable to tap. */
 export function densitySize(size: ButtonSize, density: string): ButtonSize {
-  return density === 'compact' ? BUTTON_SIZES[Math.max(BUTTON_SIZES.indexOf(size) - 1, 0)] : size;
+  const index = BUTTON_SIZES.indexOf(size);
+  return density === 'compact' && index > MIN_COMPACT_INDEX ? BUTTON_SIZES[index - 1] : size;
 }
 
 export function getPressedStyle(state: PressableStateCallbackType, style?: StyleProp<ViewStyle> | ((state: PressableStateCallbackType) => StyleProp<ViewStyle>), enabled = true): StyleProp<ViewStyle> {

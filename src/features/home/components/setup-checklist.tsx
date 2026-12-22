@@ -3,7 +3,7 @@ import type { SetupStepKey } from '../helpers';
 import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
-import { getPressedStyle, OutlineButton, Text, useModalSheet } from '@/components/ui';
+import { getPressedStyle, Text, useModalSheet } from '@/components/ui';
 import { Check, ChevronRight, Upload } from '@/components/ui/icon';
 import { useCategories } from '@/features/categories/api';
 import { BudgetSheet } from '@/features/stats/components/budget-sheet';
@@ -33,9 +33,16 @@ export function SetupChecklist({ accountCount, hasTransactions }: { accountCount
 
   return (
     <View>
-      <View className="flex-row items-baseline justify-between pt-6.5 pb-3">
+      <View className="flex-row items-baseline justify-between pb-3">
         <Text accessibilityRole="header" className="text-header-title font-semibold">{translate('home.setup.title')}</Text>
-        <Text className="text-sm text-muted-foreground">{translate('home.setup.progress', { done: doneCount, total: steps.length })}</Text>
+        <View className="flex-row items-baseline gap-3">
+          <Text className="text-sm text-muted-foreground">{translate('home.setup.progress', { done: doneCount, total: steps.length })}</Text>
+          {hasTransactions && (
+            <Pressable accessibilityRole="button" onPress={hideSetupChecklist} hitSlop={8} style={getPressedStyle}>
+              <Text className="text-sm font-medium text-accent">{translate('home.setup.hide')}</Text>
+            </Pressable>
+          )}
+        </View>
       </View>
       <View className="flex-row gap-1.5 pb-3.5">
         {steps.map((step, index) => <View key={step.key} className={cn('h-1 flex-1 rounded-full', index < doneCount ? 'bg-accent' : 'bg-track')} />)}
@@ -54,27 +61,28 @@ export function SetupChecklist({ accountCount, hasTransactions }: { accountCount
               {done && <Check size={14} strokeWidth={3} colorClassName="accent-accent-foreground" />}
             </View>
             <View className="min-w-0 flex-1">
-              <Text className={cn('text-row font-medium', done && 'text-muted-foreground line-through')} numberOfLines={1}>{translate(`home.setup.${key}_title`)}</Text>
+              <Text className={cn('text-row', done && 'text-muted-foreground')} numberOfLines={1}>{translate(`home.setup.${key}_title`)}</Text>
               <Text className="text-meta text-muted-foreground" numberOfLines={1}>{translate(`home.setup.${key}_body`)}</Text>
             </View>
             <ChevronRight size={18} colorClassName="accent-muted-foreground" />
           </Pressable>
         ))}
-      </View>
-      {hasTransactions && (
-        <Pressable accessibilityRole="button" onPress={hideSetupChecklist} hitSlop={8} style={getPressedStyle} className="mt-3.5 self-center px-3 py-1">
-          <Text className="text-sm font-semibold text-accent">{translate('home.setup.hide')}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/settings/import-export')}
+          style={getPressedStyle}
+          className="h-18 flex-row items-center gap-3.5 border-t border-border"
+        >
+          <View className="size-7 items-center justify-center">
+            <Upload size={18} strokeWidth={1.8} colorClassName="accent-muted-foreground" />
+          </View>
+          <View className="min-w-0 flex-1">
+            <Text className="text-row" numberOfLines={1}>{translate('home.setup.import_csv')}</Text>
+            <Text className="text-meta text-muted-foreground" numberOfLines={1}>{translate('import-export.import_csv_meta')}</Text>
+          </View>
+          <ChevronRight size={18} colorClassName="accent-muted-foreground" />
         </Pressable>
-      )}
-      <OutlineButton
-        size="md"
-        color="default"
-        fullWidth
-        className="my-4 border-accent-line"
-        label={translate('home.setup.import_csv')}
-        iconLeft={<Upload size={18} strokeWidth={1.8} colorClassName="accent-foreground" className="mr-2" />}
-        onPress={() => router.push('/settings/import-export')}
-      />
+      </View>
       <BudgetSheet ref={budgetSheet.ref} />
     </View>
   );

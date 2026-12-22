@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 
 import { cleanup, render, screen, setup } from '@/lib/test-utils';
 
+import { densitySize } from './button';
 import { SolidButton } from './solid-button';
 
 afterEach(cleanup);
@@ -66,5 +67,15 @@ describe('button component ', () => {
     render(<SolidButton testID="button" color="secondary" label="Submit" />);
 
     expect(screen.getByTestId('button-label').props.className).toContain('text-foreground');
+  });
+});
+
+describe('densitySize', () => {
+  it('drops one step in compact, never below sm', () => {
+    expect(densitySize('lg', 'compact')).toBe('md');
+    expect(densitySize('md', 'compact')).toBe('sm');
+    expect(densitySize('sm', 'compact')).toBe('sm');
+    expect(densitySize('xs', 'compact')).toBe('xs');
+    expect(densitySize('lg', 'default')).toBe('lg');
   });
 });

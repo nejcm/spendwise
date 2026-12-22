@@ -22,7 +22,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, f
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      className={cn('flex-row rounded-full border border-border bg-segment-track p-1 dark:border-transparent', !fill && 'self-start', className)}
+      className={cn('flex-row rounded-full bg-segment-track p-1', !fill && 'self-start', className)}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -32,9 +32,9 @@ export function SegmentedControl<T extends string>({ options, value, onChange, f
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(option.value)}
-            className={cn('items-center justify-center rounded-full', isCompact ? 'h-7.5' : 'h-9.5', fill ? 'flex-1 px-1' : 'px-4', selected && 'bg-segment-selected')}
+            className={cn('items-center justify-center rounded-full', isCompact ? 'h-8.5' : 'h-9.5', fill ? 'flex-1 px-1' : 'px-4', selected && 'bg-segment-selected')}
           >
-            <Text numberOfLines={1} className={cn('text-sm font-medium', selected ? 'text-foreground' : 'text-muted-foreground')}>
+            <Text numberOfLines={1} className={cn('text-sm', selected ? 'font-medium text-foreground' : 'text-muted-foreground')}>
               {option.label}
             </Text>
           </Pressable>

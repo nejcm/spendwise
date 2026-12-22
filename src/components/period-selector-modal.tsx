@@ -10,6 +10,7 @@ import { DateInput } from '@/components/ui/date-input';
 import { ChevronLeft, ChevronRight } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 import { currentISOWeek, currentPeriodSelection, getWeeksInYear, isDynamicPeriodMode } from '@/lib/date/helpers';
+import { localDateFormat } from '@/lib/date/labels';
 import { translate } from '@/lib/i18n';
 
 import { setPeriodSelection } from '@/lib/store/store';
@@ -159,7 +160,7 @@ export function PeriodSelectorModal({
         >
           <View className="mb-6 flex-row flex-wrap gap-2">
             {MODE_BUTTONS.map(({ key, label }) => (
-              <Chip key={key} tone="solid" label={label} selected={draft.mode === key} onPress={() => switchMode(key)} className="px-3.5" />
+              <Chip key={key} label={label} selected={draft.mode === key} onPress={() => switchMode(key)} className="px-3.5" />
             ))}
           </View>
 
@@ -221,7 +222,6 @@ export function PeriodSelectorModal({
             size="lg"
             label={translate('common.apply')}
             className="flex-1"
-            textClassName="font-semibold"
             onPress={handleApply}
           />
         </View>
@@ -237,9 +237,9 @@ function Tile({ label, selected, onPress, className }: { label: string; selected
       accessibilityState={{ selected }}
       onPress={onPress}
       style={getPressedStyle}
-      className={cn('h-14 items-center justify-center rounded-tile px-3', selected ? 'bg-primary' : 'bg-card-2', className)}
+      className={cn('h-14 items-center justify-center rounded-tile px-3', selected ? 'bg-accent' : 'bg-card-2', className)}
     >
-      <Text numberOfLines={1} className={cn('text-base font-semibold', selected && 'text-primary-foreground')}>{label}</Text>
+      <Text numberOfLines={1} className={cn('text-base', selected && 'font-medium text-accent-foreground')}>{label}</Text>
     </Pressable>
   );
 }
@@ -345,7 +345,7 @@ function WeekBody({
               <Tile
                 onPress={() => onChangeWeek(w)}
                 selected={selected}
-                label={`${format(start, 'MMM d, yyyy')} – ${format(end, 'MMM d, yyyy')}`}
+                label={`${format(start, localDateFormat('MMM d, yyyy'))} – ${format(end, localDateFormat('MMM d, yyyy'))}`}
               />
             </View>
           );

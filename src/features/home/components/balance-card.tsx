@@ -28,7 +28,7 @@ export function BalanceCard({ isEmpty }: { isEmpty: boolean }) {
         </Text>
         <View className="flex-row items-center gap-1.5 rounded-full bg-card-2 py-1 pr-2.5 pl-1">
           <FlagCircle currency={currency} size={18} />
-          <Text className="text-xs font-semibold">{currency}</Text>
+          <Text className="text-xs font-medium">{currency}</Text>
         </View>
       </View>
       {isEmpty
@@ -60,9 +60,9 @@ function BalanceTrend({ showLine }: { showLine: boolean }) {
 
   return (
     <>
-      <AmountText size="hero" value={net} prefix={net > 0 ? '+' : ''} currency={currency} className={cn('pt-2.5', net > 0 && 'text-positive')} numberOfLines={1} adjustsFontSizeToFit />
+      <AmountText size="hero" value={net} prefix={net > 0 ? '+' : ''} currency={currency} className="pt-2.5" numberOfLines={1} adjustsFontSizeToFit />
       {!!(summary?.income || summary?.expense) && (
-        <View className="mt-3 flex-row gap-3">
+        <View className="mt-2 flex-row gap-4">
           <SummaryFigure label={translate('common.income')} value={summary.income} currency={currency} icon={ArrowUpRight} tone="positive" />
           <SummaryFigure label={translate('common.expenses')} value={summary.expense} currency={currency} icon={ArrowDownRight} tone="negative" />
         </View>
@@ -76,18 +76,15 @@ function BalanceTrend({ showLine }: { showLine: boolean }) {
   );
 }
 
-const TONE_CLASSES = {
-  positive: { tile: 'bg-positive/12', icon: 'accent-positive' },
-  negative: { tile: 'bg-negative/12', icon: 'accent-negative' },
-};
+const TONE_ICON_CLASSES = { positive: 'accent-positive', negative: 'accent-negative' };
 
-type SummaryFigureProps = { label: string; value: number; currency: CurrencyKey; icon: UniwindLucideIcon; tone: keyof typeof TONE_CLASSES };
+type SummaryFigureProps = { label: string; value: number; currency: CurrencyKey; icon: UniwindLucideIcon; tone: keyof typeof TONE_ICON_CLASSES };
 
 function SummaryFigure({ label, value, currency, icon: Icon, tone }: SummaryFigureProps) {
   return (
-    <View accessible accessibilityLabel={label} className={cn('shrink flex-row items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1.5', TONE_CLASSES[tone].tile)}>
-      <Icon size={14} strokeWidth={2.2} colorClassName={TONE_CLASSES[tone].icon} />
-      <AmountText value={value} currency={currency} shorten={SHORTEN_TIGHT} numberOfLines={1} className="shrink text-sm font-medium" />
+    <View accessible accessibilityLabel={label} className="shrink flex-row items-center gap-1">
+      <Icon size={16} strokeWidth={2.2} colorClassName={TONE_ICON_CLASSES[tone]} />
+      <AmountText value={value} currency={currency} shorten={SHORTEN_TIGHT} numberOfLines={1} className="shrink text-sm font-medium text-foreground-2" />
     </View>
   );
 }

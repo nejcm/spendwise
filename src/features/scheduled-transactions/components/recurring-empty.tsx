@@ -16,7 +16,7 @@ export function RecurringEmpty({ onAdd }: { onAdd: () => void }) {
     <View className="flex-1">
       <Text accessibilityRole="header" className="pt-6.5 text-[26px]/tight font-bold tracking-page-title">{translate('scheduled.empty.title')}</Text>
       <Text className="pt-2 text-row/snug text-muted-foreground">{translate('scheduled.empty.body')}</Text>
-      <Text accessibilityRole="header" className="pt-5.5 pb-2.5 text-sm font-semibold">{translate('scheduled.empty.templates')}</Text>
+      <Text accessibilityRole="header" className="pt-5.5 pb-2.5 text-meta font-medium text-muted-foreground">{translate('scheduled.empty.templates')}</Text>
       <View className="flex-row flex-wrap gap-2.5">
         {RECURRING_TEMPLATES.map((template) => <TemplateTile key={template.key} template={template} />)}
       </View>
@@ -63,7 +63,7 @@ function TemplateTile({ template }: { template: RecurringTemplate }) {
     >
       <IconTile color={template.color} icon={template.icon} className="size-9 rounded-[11px]" />
       <View className="min-w-0 shrink">
-        <Text className="text-row font-medium" numberOfLines={1}>{name}</Text>
+        <Text className="text-row" numberOfLines={1}>{name}</Text>
         <Text className="text-xs text-muted-foreground" numberOfLines={1}>{meta}</Text>
       </View>
     </Pressable>

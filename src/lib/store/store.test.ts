@@ -1,6 +1,9 @@
+import type { MMKV } from 'react-native-mmkv';
+import type { getAppState } from './store';
 import type { ColumnMapping } from '@/features/imports-export/csv-parser';
 import { getLocales } from 'expo-localization';
 import * as SecureStore from 'expo-secure-store';
+import { createMMKV } from 'react-native-mmkv';
 import { storage } from '@/lib/storage';
 import { clearAppStore, getCsvMapping, saveCsvMapping, selectIsAiEnabled, selectIsAiFeatureOn, setLastPrimaryTabPath, setMonthStartDay, setOpenaiApiKey, setPeriodSelection, useAppStore } from './store';
 
@@ -198,6 +201,97 @@ describe('aI key storage', () => {
     expect(SecureStore.getItem('openaiApiKey')).toBe('sk-old');
     expect(useAppStore.getState()).toMatchObject({ openaiApiKey: 'sk-old', currency: 'CHF' });
     expect(lastPersisted()).not.toContain('sk-old');
+  });
+
+  describe('across launches', () => {
+    const settings = new Map<string, string>();
+    const secrets = new Map<string, string>();
+    const getItem = jest.mocked(SecureStore.getItem);
+    const setItem = jest.mocked(SecureStore.setItem);
+    const trim = jest.fn();
+    const original = { getItem: getItem.getMockImplementation()!, setItem: setItem.getMockImplementation()!, createMMKV: jest.mocked(createMMKV).getMockImplementation()! };
+
+    function launch() {
+      let launched!: { getAppState: typeof getAppState; setOpenaiApiKey: typeof setOpenaiApiKey; setLastPrimaryTabPath: typeof setLastPrimaryTabPath };
+      jest.isolateModules(() => {
+        launched = require('./store');
+      });
+      return launched;
+    }
+    const saveV2 = (state: object) => settings.set('app-storage', JSON.stringify({ state, version: 2 }));
+
+    beforeEach(() => {
+      settings.clear();
+      secrets.clear();
+      trim.mockReset();
+      getItem.mockImplementation((key) => secrets.get(key) ?? null);
+      setItem.mockImplementation((key, value) => void secrets.set(key, value));
+      jest.mocked(createMMKV).mockImplementation(() => ({
+        getString: (key: string) => settings.get(key),
+        set: (key: string, value: string) => void settings.set(key, value),
+        remove: (key: string) => settings.delete(key),
+        trim,
+      }) as unknown as MMKV);
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      jest.mocked(console.error).mockRestore();
+      getItem.mockImplementation(original.getItem);
+      setItem.mockImplementation(original.setItem);
+      jest.mocked(createMMKV).mockImplementation(original.createMMKV);
+    });
+
+    it('erases the old key from the settings file once, after saving without it', () => {
+      saveV2({ openaiApiKey: 'sk-old' });
+      const savedAtTrim: (string | undefined)[] = [];
+      trim.mockImplementation(() => savedAtTrim.push(settings.get('app-storage')));
+
+      expect(launch().getAppState().openaiApiKey).toBe('sk-old');
+      expect(savedAtTrim).toHaveLength(2);
+      expect(savedAtTrim[0]).not.toContain('sk-old');
+      expect([...settings.keys()]).toEqual(['app-storage']);
+
+      launch();
+      expect(savedAtTrim).toHaveLength(2);
+    });
+
+    it.each([
+      ['throws', () => {
+        throw new Error('keystore');
+      }],
+      ['silently drops the value', () => {}],
+    ])('keeps the key and retries on the next launch when secure storage %s', (_: string, refuse: () => void) => {
+      saveV2({ openaiApiKey: 'sk-old' });
+      setItem.mockImplementation(refuse);
+      const first = launch();
+      first.setLastPrimaryTabPath('/transactions');
+      expect(first.getAppState().openaiApiKey).toBe('sk-old');
+      expect(settings.get('app-storage')).toContain('sk-old');
+
+      setItem.mockImplementation((key, value) => void secrets.set(key, value));
+      trim.mockClear();
+      expect(launch().getAppState().openaiApiKey).toBe('sk-old');
+      expect(secrets.get('openaiApiKey')).toBe('sk-old');
+      expect(settings.get('app-storage')).not.toContain('sk-old');
+      expect(trim).toHaveBeenCalled();
+      expect(launch().getAppState().openaiApiKey).toBe('sk-old');
+    });
+
+    it('does not bring back a key that was removed while it was waiting to be moved', () => {
+      saveV2({ openaiApiKey: 'sk-old' });
+      setItem.mockImplementationOnce(() => {
+        throw new Error('keystore');
+      });
+      launch().setOpenaiApiKey(undefined);
+      expect(settings.get('app-storage')).not.toContain('sk-old');
+      expect(launch().getAppState().openaiApiKey).toBeUndefined();
+    });
+
+    it('ignores and clears a key left by a previous install', () => {
+      secrets.set('openaiApiKey', 'sk-previous');
+      expect(launch().getAppState().openaiApiKey).toBeUndefined();
+      expect(secrets.get('openaiApiKey')).toBe('');
+    });
   });
 
   it('does not report a key as saved when secure storage refuses it', () => {

@@ -51,7 +51,7 @@ Use the app store for non-relational persisted state such as:
 - AI provider
 - form defaults and recent selections
 
-AI keys are read through the app store but saved with `expo-secure-store` (`src/lib/secret-storage.ts`), never in the persisted state.
+AI keys are read through the app store but saved with `expo-secure-store` (`src/lib/secret-storage.ts`), not in the persisted state. The one exception is a key from an older version that secure storage refused: it stays in the settings and is retried on the next launch.
 
 Do not move transactional finance records into Zustand.
 

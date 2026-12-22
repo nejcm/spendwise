@@ -19,7 +19,7 @@ import { CURRENCIES_MAP } from '@/features/currencies';
 import { currentPeriodSelection, setPeriodMonthStartDay } from '@/lib/date/helpers';
 import { createSelectors } from '@/lib/utils';
 import { getSecret, setSecret } from '../secret-storage';
-import { mmkvStorage } from '../storage';
+import { eraseDeletedValues, mmkvStorage } from '../storage';
 
 export type LongPressActionType = 'scan_receipt' | 'pick_from_gallery';
 
@@ -206,6 +206,34 @@ function getDefaultState(): AppState {
 }
 
 const API_KEY_FIELDS = ['openaiApiKey', 'anthropicApiKey'] as const;
+type ApiKeyField = (typeof API_KEY_FIELDS)[number];
+
+// Keys secure storage refused: they stay in the settings file and are retried on the next launch.
+const unmovedKeys = new Set<ApiKeyField>();
+let hasKeyTraces = false;
+
+function moveKey(field: ApiKeyField, key: string) {
+  try {
+    setSecret(field, key);
+    if (getSecret(field) !== key) throw new Error('Stored value does not match');
+    unmovedKeys.delete(field);
+    hasKeyTraces = true;
+  }
+  catch (e) {
+    unmovedKeys.add(field);
+    console.error('[AppStore] Failed to move an API key to secure storage', e);
+  }
+}
+
+// The iOS keychain outlives an uninstall, so a fresh install must not pick up the old key.
+function forgetSecret(field: ApiKeyField) {
+  try {
+    if (getSecret(field)) setSecret(field);
+  }
+  catch (e) {
+    console.error('[AppStore] Failed to clear an API key from a previous install', e);
+  }
+}
 
 const _useAppStore = create<AppState>()(
   persist(
@@ -220,37 +248,52 @@ const _useAppStore = create<AppState>()(
           if (state.homeScreenChart === 'monthly_spending') state.homeScreenChart = 'balance';
           state.openTxOnCreate ??= true;
         }
-        if (version < 3) {
-          for (const field of API_KEY_FIELDS) {
-            const key = state[field];
-            if (typeof key !== 'string') continue;
-            try {
-              setSecret(field, key);
-            }
-            catch (e) {
-              console.error('[AppStore] Failed to move an API key to secure storage', e);
-            }
-          }
-        }
+        if (version < 3) hasKeyTraces = true;
         return state as AppState;
       },
       merge: (persisted, current) => {
-        const state = { ...current, ...(persisted as Partial<AppState> | undefined) };
-        for (const field of API_KEY_FIELDS) state[field] = getSecret(field) ?? state[field];
+        const saved = persisted as Partial<AppState> | undefined;
+        const state = { ...current, ...saved };
+        for (const field of API_KEY_FIELDS) {
+          const key = saved?.[field];
+          if (key) moveKey(field, key);
+          else if (!saved) forgetSecret(field);
+          state[field] = key || (saved && getSecret(field));
+        }
         return state;
       },
-      partialize: ({ isLocked: _, openaiApiKey: _openai, anthropicApiKey: _anthropic, ...rest }) => rest as AppState,
+      partialize: ({ isLocked: _, ...rest }) => {
+        for (const field of API_KEY_FIELDS) {
+          if (!unmovedKeys.has(field)) delete rest[field];
+        }
+        return rest as AppState;
+      },
     },
   ),
 );
+
+function eraseKeyTraces() {
+  if (!hasKeyTraces) return;
+  hasKeyTraces = false;
+  _useAppStore.setState({});
+  eraseDeletedValues();
+}
+eraseKeyTraces();
 
 export const useAppStore = createSelectors(_useAppStore);
 
 setPeriodMonthStartDay(_useAppStore.getState().monthStartDay);
 _useAppStore.subscribe((state) => setPeriodMonthStartDay(state.monthStartDay));
 
+function saveApiKey(field: ApiKeyField, key: string | undefined) {
+  setSecret(field, key);
+  if (unmovedKeys.delete(field)) hasKeyTraces = true;
+  updateAppState({ [field]: key });
+  eraseKeyTraces();
+}
+
 export function clearAppStore() {
-  for (const field of API_KEY_FIELDS) setSecret(field);
+  for (const field of API_KEY_FIELDS) saveApiKey(field, undefined);
   return _useAppStore.setState(getDefaultState());
 }
 
@@ -319,13 +362,11 @@ export function setAiProvider(aiProvider: AppState['aiProvider']) {
 }
 
 export function setOpenaiApiKey(openaiApiKey: string | undefined) {
-  setSecret('openaiApiKey', openaiApiKey);
-  return updateAppState({ openaiApiKey });
+  saveApiKey('openaiApiKey', openaiApiKey);
 }
 
 export function setAnthropicApiKey(anthropicApiKey: string | undefined) {
-  setSecret('anthropicApiKey', anthropicApiKey);
-  return updateAppState({ anthropicApiKey });
+  saveApiKey('anthropicApiKey', anthropicApiKey);
 }
 
 export function selectIsAiEnabled(state: AppState) {

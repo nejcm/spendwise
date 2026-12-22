@@ -128,6 +128,15 @@ describe('useChat', () => {
     expect(result.current.isStreaming).toBe(false);
     expect(contents()).toEqual(['Old question', 'Old answer', 'New question']);
   });
+
+  it('marks only the question sent in this session as just sent', () => {
+    abortableStream();
+    const { result } = renderHook(() => useChat());
+    act(() => result.current.actions.send('New question'));
+
+    const justSent = useAiChatStore.getState().messages.filter((m) => result.current.getMessageRenderInfo(m).isJustSent);
+    expect(justSent.map((m) => m.content)).toEqual(['New question']);
+  });
 });
 
 jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}) }));

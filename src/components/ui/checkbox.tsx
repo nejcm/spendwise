@@ -183,12 +183,10 @@ export function SwitchIcon({ checked = false }: IconProps) {
   return (
     <View className="w-[50] justify-center">
       <View className="overflow-hidden rounded-full">
-        <View
-          style={{
-            width: WIDTH,
-            height: HEIGHT,
-            backgroundColor,
-          }}
+        <MotiView
+          style={{ width: WIDTH, height: HEIGHT }}
+          animate={{ backgroundColor }}
+          transition={{ backgroundColor: { type: 'timing', duration: 150 } }}
         />
       </View>
       <MotiView

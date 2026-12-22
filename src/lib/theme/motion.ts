@@ -9,6 +9,7 @@ export function easeOutTiming(t: number) {
   return easeOutCurve(Math.max(0, t));
 }
 
+export const itemEntering = FadeIn.duration(150);
 export const itemExiting = FadeOut.duration(150);
 export const itemLayout = LinearTransition.duration(200).easing(easeOut);
 

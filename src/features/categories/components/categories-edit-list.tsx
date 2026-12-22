@@ -26,11 +26,6 @@ export function CategoriesEditList() {
     updateOrder.mutate(sorted.map((c, index) => ({ id: c.id, sort_order: index })));
   }, [updateOrder]);
 
-  const closeDelete = () => {
-    sheet.close();
-    setDeleting(null);
-  };
-
   const confirmDelete = (category: Category) => {
     setDeleting(category);
     sheet.present();
@@ -85,7 +80,7 @@ export function CategoriesEditList() {
           </Pressable>
         </View>
       </Animated.ScrollView>
-      <DeleteCategorySheet ref={sheet.ref} category={deleting} onClose={closeDelete} />
+      <DeleteCategorySheet ref={sheet.ref} category={deleting} onClose={sheet.close} />
     </>
   );
 }

@@ -26,7 +26,7 @@ jest.mock('react-native-worklets', () => ({
 // Mock react-native-reanimated
 jest.mock('react-native-reanimated', () => {
   const View = require('react-native').View;
-  const builder: any = { duration: () => builder, easing: () => builder, reduceMotion: () => builder };
+  const builder: any = { delay: () => builder, duration: () => builder, easing: () => builder, reduceMotion: () => builder };
 
   return {
     __esModule: true,
@@ -72,6 +72,7 @@ jest.mock('react-native-reanimated', () => {
     StretchInX: builder,
     ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },
     Layout: {},
+    LayoutAnimationConfig: ({ children }: any) => children,
     LinearTransition: builder,
     Keyframe: jest.fn(),
   };

@@ -154,16 +154,17 @@ function usePendingWrite(setChatState: React.Dispatch<React.SetStateAction<ChatS
   return { requestWrite, confirmWrite, cancelWrite };
 }
 
-function useMessageRenderInfo({ isStreaming, pendingWrite, streamedAssistantContent, streamingAssistantId }: ChatState) {
+function useMessageRenderInfo({ isStreaming, lastSubmittedUserMessageId, pendingWrite, streamedAssistantContent, streamingAssistantId }: ChatState) {
   return React.useCallback(
     (message: ChatMessage) => ({
       displayContent: message.id === streamingAssistantId
         ? streamedAssistantContent
         : message.content,
       isLiveStreaming: isStreaming && message.id === streamingAssistantId,
+      isJustSent: message.id === lastSubmittedUserMessageId,
       pendingWrite: message.id === streamingAssistantId ? pendingWrite : null,
     }),
-    [isStreaming, pendingWrite, streamedAssistantContent, streamingAssistantId],
+    [isStreaming, lastSubmittedUserMessageId, pendingWrite, streamedAssistantContent, streamingAssistantId],
   );
 }
 

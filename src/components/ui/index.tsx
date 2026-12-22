@@ -8,6 +8,7 @@ export * from './button';
 export * from './card';
 export * from './checkbox';
 export * from './chip';
+export * from './collapse';
 export * from './empty-state';
 export * from './flag-circle';
 export * from './focus-area';

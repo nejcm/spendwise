@@ -23,7 +23,10 @@ type DeleteCategorySheetProps = {
 };
 
 export function DeleteCategorySheet({ ref, category, onDeleted, onClose }: DeleteCategorySheetProps) {
-  const { data: usage } = useCategoryUsage(category?.id);
+  const deleteCategory = useDeleteCategory(onDeleted);
+  // Deleting refetches usage as 0, which would swap the content while the sheet slides away.
+  const deleting = deleteCategory.variables?.id === category?.id && !deleteCategory.isError;
+  const { data: usage } = useCategoryUsage(category?.id, !deleting);
   const used = !!usage && usage.transactions + usage.rules > 0;
 
   return (
@@ -42,7 +45,7 @@ export function DeleteCategorySheet({ ref, category, onDeleted, onClose }: Delet
     >
       <BottomSheetScrollView style={defaultStyles.transparentBg} contentContainerClassName="px-5 pt-2 pb-6">
         {category && usage
-          ? <DeleteCategoryBody key={category.id} category={category} usage={usage} onDeleted={onDeleted} onClose={onClose} />
+          ? <DeleteCategoryBody key={category.id} category={category} usage={usage} deleteCategory={deleteCategory} onClose={onClose} />
           : <SkeletonRows count={3} />}
       </BottomSheetScrollView>
     </ModalSheet>
@@ -52,17 +55,19 @@ export function DeleteCategorySheet({ ref, category, onDeleted, onClose }: Delet
 type DeleteCategoryBodyProps = {
   category: Category;
   usage: { transactions: number; rules: number };
-  onDeleted?: () => void;
+  deleteCategory: ReturnType<typeof useDeleteCategory>;
   onClose: () => void;
 };
 
-function DeleteCategoryBody({ category, usage, onDeleted, onClose }: DeleteCategoryBodyProps) {
+function DeleteCategoryBody({ category, usage, deleteCategory, onClose }: DeleteCategoryBodyProps) {
   const format = useFormatMoney();
   const yearMonth = useCurrentYearMonth();
   const [spendStart, spendEnd] = monthBarsRange(yearMonth, 3);
-  const { data: categories = [] } = useCategories();
-  const { data: spend = [] } = useCategorySpendByRange(spendStart, spendEnd);
-  const deleteCategory = useDeleteCategory(onDeleted);
+  const { data: liveCategories = [] } = useCategories();
+  const { data: liveSpend = [] } = useCategorySpendByRange(spendStart, spendEnd);
+  // Deleting also refetches these, which would re-rank the targets while the sheet slides away.
+  const [frozen, setFrozen] = React.useState<{ categories: typeof liveCategories; spend: typeof liveSpend } | null>(null);
+  const { categories, spend } = frozen ?? { categories: liveCategories, spend: liveSpend };
   const used = usage.transactions + usage.rules > 0;
 
   const ranked = React.useMemo(() => {
@@ -86,10 +91,13 @@ function DeleteCategoryBody({ category, usage, onDeleted, onClose }: DeleteCateg
     ? ` ${translate('categories.delete.budget_goes', { amount: format(category.budget) })}`
     : '';
 
-  const remove = () => deleteCategory.mutate(
-    { id: category.id, targetId: used ? targetId : undefined },
-    { onSuccess: onClose },
-  );
+  const remove = () => {
+    setFrozen({ categories, spend });
+    deleteCategory.mutate(
+      { id: category.id, targetId: used ? targetId : undefined },
+      { onSuccess: onClose, onError: () => setFrozen(null) },
+    );
+  };
 
   if (!used) {
     return (

@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { FlatList, Keyboard, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { KeyboardAvoidingView, KeyboardGestureArea } from 'react-native-keyboard-controller';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton } from '@/components/page-header';
 import {
@@ -27,6 +28,7 @@ import { getPeriodLabel, localDateFormat } from '@/lib/date/labels';
 import { translate } from '@/lib/i18n';
 import { goBackOrFallback } from '@/lib/routing';
 import { useAppStore } from '@/lib/store/store';
+import { useRiseMotion } from '@/lib/theme/motion';
 import { defaultStyles } from '@/lib/theme/styles';
 import { ScopeSheet } from './components/scope-sheet';
 import { WriteConfirmation } from './components/write-confirmation';
@@ -177,6 +179,7 @@ function Intro() {
 
 type ChatMessageRowProps = {
   displayContent: string;
+  isJustSent: boolean;
   isLiveStreaming: boolean;
   markdownStyle: React.ComponentProps<typeof MessageComponent>['markdownStyle'];
   message: ChatMessage;
@@ -188,6 +191,7 @@ type ChatMessageRowProps = {
 
 const ChatMessageRow = React.memo(({
   displayContent,
+  isJustSent,
   isLiveStreaming,
   markdownStyle,
   message,
@@ -196,15 +200,18 @@ const ChatMessageRow = React.memo(({
   onConfirmWrite,
   onCancelWrite,
 }: ChatMessageRowProps) => {
+  const { entering } = useRiseMotion();
   const handleLayout = React.useCallback((event: LayoutChangeEvent) => {
     onMessageLayout(message.id, event);
   }, [message.id, onMessageLayout]);
 
   if (message.role === 'user') {
     return (
-      <View onLayout={handleLayout} className="mx-5 mt-3 max-w-[80%] self-end rounded-card rounded-br-md bg-primary px-4 py-3">
-        <Text className="text-row text-primary-foreground">{message.content}</Text>
-      </View>
+      <Animated.View onLayout={handleLayout} entering={isJustSent ? entering : undefined} style={styles.userMessage}>
+        <View className="mx-5 max-w-[80%] self-end rounded-card rounded-br-md bg-primary px-4 py-3">
+          <Text className="text-row text-primary-foreground">{message.content}</Text>
+        </View>
+      </Animated.View>
     );
   }
 
@@ -374,10 +381,11 @@ export function AiScreen() {
 
   const renderMessage = React.useCallback(
     ({ item: m }: ListRenderItemInfo<ChatMessage>) => {
-      const { displayContent, isLiveStreaming, pendingWrite } = getMessageRenderInfo(m);
+      const { displayContent, isJustSent, isLiveStreaming, pendingWrite } = getMessageRenderInfo(m);
       return (
         <ChatMessageRow
           displayContent={displayContent}
+          isJustSent={isJustSent}
           isLiveStreaming={isLiveStreaming}
           markdownStyle={markdownStyle}
           message={m}
@@ -451,6 +459,9 @@ export function AiScreen() {
 const styles = StyleSheet.create({
   keyboard: {
     flex: 1,
+  },
+  userMessage: {
+    marginTop: 12,
   },
   listContent: {
     flexGrow: 1,

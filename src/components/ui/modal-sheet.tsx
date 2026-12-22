@@ -3,7 +3,7 @@ import type { BottomSheetBackdropProps, BottomSheetModalProps } from '@gorhom/bo
 import { BottomSheetModal, useBottomSheet } from '@gorhom/bottom-sheet';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import { IS_WEB } from '@/lib/base';
@@ -92,15 +92,15 @@ export function ModalSheet<T>({
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-function CustomBackdrop({ style }: BottomSheetBackdropProps) {
+function CustomBackdrop({ style, animatedIndex }: BottomSheetBackdropProps) {
   const { close } = useBottomSheet();
   const scrim = useCSSVariable('--color-scrim') as string | undefined;
+  // -1 is closed, 0 the first snap point, so the scrim tracks the sheet through opening, dragging and closing.
+  const opacity = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, animatedIndex.value + 1)) }));
   return (
     <AnimatedPressable
       onPress={() => close()}
-      entering={FadeIn.duration(50)}
-      exiting={FadeOut.duration(20)}
-      style={[style, { backgroundColor: scrim }]}
+      style={[style, { backgroundColor: scrim }, opacity]}
     />
   );
 }

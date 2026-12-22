@@ -1,7 +1,7 @@
 import type { AutoBackupFileEntry, AutoBackupInterval } from '@/features/imports-export/backup-file';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import * as React from 'react';
-import { ActivityIndicator, Card, ListRow, ModalSheet, SectionHeader, SegmentedControl, SolidButton, Text, useModalSheet, View } from '@/components/ui';
+import { ActivityIndicator, Card, Collapse, ListRow, ModalSheet, SectionHeader, SegmentedControl, SolidButton, Text, useModalSheet, View } from '@/components/ui';
 import { Download, Upload } from '@/components/ui/icon';
 import { translateCount } from '@/features/categories/helpers';
 import { formatInstant } from '@/features/formatting/helpers';
@@ -103,7 +103,7 @@ export function AutoBackupSection() {
           checked={enabled}
           onChange={(on) => updateAutoBackup({ enabled: on })}
         />
-        {enabled && (
+        <Collapse open={enabled}>
           <SegmentedControl
             accessibilityLabel={translate('import-export.auto_backup_section_title')}
             className="mb-4"
@@ -111,7 +111,7 @@ export function AutoBackupSection() {
             value={interval}
             onChange={(value) => updateAutoBackup({ interval: value })}
           />
-        )}
+        </Collapse>
       </Card>
     </>
   );

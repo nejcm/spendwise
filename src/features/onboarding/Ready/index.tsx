@@ -1,11 +1,13 @@
 import type { UniwindLucideIcon } from '@/components/ui/icon';
 import * as React from 'react';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { SolidButton, Text, View } from '@/components/ui';
 import { GhostButton } from '@/components/ui/ghost-button';
 import { Banknote, Calendar, PieChart, Shield, Sparkles } from '@/components/ui/icon';
 import { translate } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store/store';
+import { easeOut } from '@/lib/theme/motion';
 import OnboardingLayout from '../layout';
 
 const FEATURES: { key: 'accounts' | 'budgets' | 'bills' | 'ai' | 'privacy'; Icon: UniwindLucideIcon }[] = [
@@ -15,6 +17,9 @@ const FEATURES: { key: 'accounts' | 'budgets' | 'bills' | 'ai' | 'privacy'; Icon
   { key: 'ai', Icon: Sparkles },
   { key: 'privacy', Icon: Shield },
 ];
+
+// Starts as the step's own slide settles.
+const FEATURE_ENTERING = FEATURES.map((_, index) => FadeInDown.duration(250).delay(150 + index * 50).easing(easeOut));
 
 export type ReadyStepProps = {
   onBack: () => void;
@@ -39,8 +44,8 @@ export default function ReadyStep({ onBack, onFinish, onImportCsv }: ReadyStepPr
       )}
     >
       <View className="gap-4.5 pt-7">
-        {FEATURES.map(({ key, Icon }) => (
-          <View key={key} className="flex-row gap-3.5">
+        {FEATURES.map(({ key, Icon }, index) => (
+          <Animated.View key={key} entering={FEATURE_ENTERING[index]} style={{ flexDirection: 'row', gap: 14 }}>
             <View className="size-11 items-center justify-center rounded-tile bg-card">
               <Icon size={20} colorClassName="accent-foreground" />
             </View>
@@ -48,7 +53,7 @@ export default function ReadyStep({ onBack, onFinish, onImportCsv }: ReadyStepPr
               <Text className="text-base font-semibold">{translate(`onboarding.features.${key}.title`)}</Text>
               <Text className="text-sm/snug text-muted-foreground">{translate(`onboarding.features.${key}.body`)}</Text>
             </View>
-          </View>
+          </Animated.View>
         ))}
       </View>
     </OnboardingLayout>

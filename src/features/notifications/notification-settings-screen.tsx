@@ -3,7 +3,7 @@ import type { NotificationSettings } from './types';
 import { useQuery } from '@tanstack/react-query';
 import * as React from 'react';
 import { AppState, Linking, Pressable } from 'react-native';
-import { Card, SegmentedControl, Text, View } from '@/components/ui';
+import { Card, Collapse, SegmentedControl, Text, View } from '@/components/ui';
 import { Bell } from '@/components/ui/icon';
 import { formatCurrency } from '@/features/formatting/helpers';
 import { SettingsPage } from '@/features/settings/components/settings-page';
@@ -48,7 +48,7 @@ export function NotificationSettingsScreen() {
       type: 'upcomingBills',
       title: translate('notifications.upcoming_bills_label'),
       description: translate('notifications.upcoming_bills_description'),
-      extra: isNotificationOn(settings, 'upcomingBills') && (
+      extra: (
         <SegmentedControl
           className="mb-3.5"
           accessibilityLabel={translate('notifications.upcoming_bills_days')}
@@ -95,7 +95,7 @@ export function NotificationSettingsScreen() {
         {rows.map(({ type, extra, ...row }, index) => (
           <View key={type} className={cn(index > 0 && 'border-t border-border')}>
             <ToggleRow {...row} checked={isNotificationOn(settings, type)} onChange={(on) => { void onToggle(type, on); }} />
-            {extra}
+            {extra && <Collapse open={isNotificationOn(settings, type)}>{extra}</Collapse>}
           </View>
         ))}
       </Card>

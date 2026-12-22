@@ -84,6 +84,7 @@ function mockChat(overrides: Partial<UseChatReturn> = {}) {
     },
     getMessageRenderInfo: jest.fn(() => ({
       displayContent: '',
+      isJustSent: false,
       isLiveStreaming: false,
       pendingWrite: null,
     })),
@@ -145,6 +146,7 @@ describe('ai screen', () => {
       streamedAssistantContent: 'hello **world**',
       getMessageRenderInfo: jest.fn(() => ({
         displayContent: 'hello **world**',
+        isJustSent: false,
         isLiveStreaming: true,
         pendingWrite: null,
       })),
@@ -166,6 +168,7 @@ it('shows a pending write with Confirm and Cancel on the streaming message', () 
     actions: { send: jest.fn(), setDraft: jest.fn(), reset: jest.fn(), applyScope: jest.fn(), confirmWrite, cancelWrite },
     getMessageRenderInfo: jest.fn(() => ({
       displayContent: '',
+      isJustSent: false,
       isLiveStreaming: true,
       pendingWrite: { tool: 'recategorize_transactions' as const, transactions: [
         { id: 't1', date: 0, amount: -1250, currency: 'EUR' as const, account_name: 'Checking', category_name: 'Food' },

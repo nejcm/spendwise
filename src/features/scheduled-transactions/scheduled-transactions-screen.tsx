@@ -4,6 +4,7 @@ import { addMonths, format, parseISO } from 'date-fns';
 import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton, PageHeader } from '@/components/page-header';
 import { AmountText, Card, FocusAwareStatusBar, IconTile, ListRow, ScrollView, SectionHeader, Text } from '@/components/ui';
@@ -18,6 +19,7 @@ import { useCurrentDay, useCurrentYearMonth } from '@/lib/hooks/use-current-year
 import { translate } from '@/lib/i18n';
 import { goBackOrFallback } from '@/lib/routing';
 import { useAppStore } from '@/lib/store/store';
+import { itemEntering, itemExiting, itemLayout } from '@/lib/theme/motion';
 import { defaultStyles } from '@/lib/theme/styles';
 import { useScheduledTransactions, useToPreferred, useUpdateScheduledTransaction } from './api';
 import { RecurringEmpty } from './components/recurring-empty';
@@ -70,12 +72,19 @@ export function ScheduledTransactionsScreen() {
               : (
                   <>
                     <CommittedCard rules={rules} yearMonth={yearMonth} toPreferred={toPreferred} />
-                    {groups.map((group) => (
-                      <View key={group.key}>
-                        <SectionHeader title={groupTitle(group.key, today)} />
-                        {group.rules.map((rule) => <RuleRow key={rule.id} rule={rule} today={today} toPreferred={toPreferred} />)}
-                      </View>
-                    ))}
+                    <LayoutAnimationConfig skipEntering>
+                      {/* Flat, so a resumed rule keeps its identity and slides to its new group. */}
+                      {groups.flatMap((group) => [
+                        <Animated.View key={group.key} entering={itemEntering} exiting={itemExiting} layout={itemLayout}>
+                          <SectionHeader title={groupTitle(group.key, today)} />
+                        </Animated.View>,
+                        ...group.rules.map((rule) => (
+                          <Animated.View key={rule.id} exiting={itemExiting} layout={itemLayout}>
+                            <RuleRow rule={rule} today={today} toPreferred={toPreferred} />
+                          </Animated.View>
+                        )),
+                      ])}
+                    </LayoutAnimationConfig>
                   </>
                 )}
         </View>

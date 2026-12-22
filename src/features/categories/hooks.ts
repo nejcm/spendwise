@@ -60,12 +60,12 @@ export function useUpdateCategory(onSuccess?: () => void) {
   });
 }
 
-export function useCategoryUsage(id: string | undefined) {
+export function useCategoryUsage(id: string | undefined, enabled = true) {
   const db = useSQLiteContext();
   return useQuery({
     queryKey: queryKeys.categories.usage(id ?? ''),
     queryFn: () => queries.getCategoryUsage(db, id!),
-    enabled: !!id,
+    enabled: enabled && !!id,
   });
 }
 

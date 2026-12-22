@@ -22,6 +22,7 @@ export type AiScope = {
 
 type MessageRenderInfo = {
   readonly displayContent: string;
+  readonly isJustSent: boolean;
   readonly isLiveStreaming: boolean;
   readonly pendingWrite: WriteAction | null;
 };

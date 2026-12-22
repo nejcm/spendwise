@@ -40,7 +40,7 @@ export function MonthBudgetCard({ accountCount }: { accountCount: number }) {
   const sheet = useModalSheet();
   const title = translate('home.budget.title', { month: monthName(month - 1) });
   const setupSteps = useSetupSteps({ accountCount, hasTransactions: true });
-  if (!limit && setupSteps) return null;
+  if (!limit && setupSteps !== null) return null;
 
   return (
     <>

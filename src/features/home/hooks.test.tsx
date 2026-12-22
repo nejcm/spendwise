@@ -26,3 +26,8 @@ it('is null when the user hid the checklist', () => {
   hideSetupChecklist();
   expect(steps()).toBeNull();
 });
+
+it('is undefined while the budget or categories load', () => {
+  jest.mocked(useCategories).mockReturnValue({ isPending: true } as any);
+  expect(steps()).toBeUndefined();
+});

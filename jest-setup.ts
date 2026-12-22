@@ -26,6 +26,7 @@ jest.mock('react-native-worklets', () => ({
 // Mock react-native-reanimated
 jest.mock('react-native-reanimated', () => {
   const View = require('react-native').View;
+  const builder: any = { duration: () => builder, easing: () => builder, reduceMotion: () => builder };
 
   return {
     __esModule: true,
@@ -52,24 +53,26 @@ jest.mock('react-native-reanimated', () => {
       quad: jest.fn(),
       cubic: jest.fn(),
       bezier: jest.fn(),
+      bezierFn: jest.fn(() => (t: number) => t),
       in: jest.fn((fn) => fn),
       out: jest.fn((fn) => fn),
       inOut: jest.fn((fn) => fn),
     },
-    FadeIn: { duration: jest.fn(() => ({ easing: jest.fn(() => ({})) })) },
-    FadeOut: { duration: jest.fn(() => ({})) },
-    FadeOutDown: { duration: jest.fn(() => ({})) },
-    FadeInDown: { duration: jest.fn(() => ({})) },
-    FadeInUp: { duration: jest.fn(() => ({})) },
-    FadeInLeft: { duration: jest.fn(() => ({ easing: jest.fn(() => ({})) })) },
-    FadeInRight: { duration: jest.fn(() => ({ easing: jest.fn(() => ({})) })) },
-    SlideInDown: { duration: jest.fn(() => ({})) },
-    SlideInUp: { duration: jest.fn(() => ({})) },
-    SlideInLeft: { duration: jest.fn(() => ({})) },
-    SlideInRight: { duration: jest.fn(() => ({})) },
-    StretchInX: { duration: jest.fn(() => ({ easing: jest.fn(() => ({})) })) },
+    FadeIn: builder,
+    FadeOut: builder,
+    FadeOutDown: builder,
+    FadeInDown: builder,
+    FadeInUp: builder,
+    FadeInLeft: builder,
+    FadeInRight: builder,
+    SlideInDown: builder,
+    SlideInUp: builder,
+    SlideInLeft: builder,
+    SlideInRight: builder,
+    StretchInX: builder,
+    ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },
     Layout: {},
-    LinearTransition: { duration: jest.fn(() => ({ easing: jest.fn(() => ({})) })) },
+    LinearTransition: builder,
     Keyframe: jest.fn(),
   };
 });

@@ -3,10 +3,10 @@ import * as React from 'react';
 import { Pressable } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
-import { easeOut } from '@/lib/theme/motion';
+import { easeOutTiming } from '@/lib/theme/motion';
 
 const AnimatedPressable = withUniwind(Animated.createAnimatedComponent(Pressable));
-const PRESS_TIMING = { duration: 160, easing: easeOut };
+const PRESS_TIMING = { duration: 160, easing: easeOutTiming };
 
 export type PressableScaleProps = Omit<PressableProps, 'style'> & {
   style?: StyleProp<ViewStyle>;

@@ -1,10 +1,12 @@
 import type { WriteAction } from '@/features/ai/types';
 import * as React from 'react';
+import Animated from 'react-native-reanimated';
 import { GhostButton, SolidButton, Text, View } from '@/components/ui';
 import { useFormatMoney } from '@/features/categories/hooks';
 import { formatCurrency, formatDateFull } from '@/features/formatting/helpers';
 import { translate } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store/store';
+import { useRiseMotion } from '@/lib/theme/motion';
 
 type WriteConfirmationProps = {
   action: WriteAction;
@@ -60,23 +62,26 @@ function useRows(action: WriteAction): { title: string; rows: Row[] } {
 
 export function WriteConfirmation({ action, onConfirm, onCancel }: WriteConfirmationProps) {
   const { title, rows } = useRows(action);
+  const { entering } = useRiseMotion();
 
   return (
-    <View className="gap-3 rounded-card border border-accent-line bg-card px-4 py-3.5">
-      <Text className="text-row font-semibold">{title}</Text>
-      <View className="gap-1.5">
-        {rows.map(([label, value, key = label]) => (
-          <View key={key} className="flex-row justify-between gap-3">
-            <Text className="text-meta text-muted-foreground">{label}</Text>
-            <Text className="shrink text-right text-meta font-medium">{value}</Text>
-          </View>
-        ))}
+    <Animated.View entering={entering}>
+      <View className="gap-3 rounded-card border border-accent-line bg-card px-4 py-3.5">
+        <Text className="text-row font-semibold">{title}</Text>
+        <View className="gap-1.5">
+          {rows.map(([label, value, key = label]) => (
+            <View key={key} className="flex-row justify-between gap-3">
+              <Text className="text-meta text-muted-foreground">{label}</Text>
+              <Text className="shrink text-right text-meta font-medium">{value}</Text>
+            </View>
+          ))}
+        </View>
+        <Text className="text-xs text-muted-foreground">{translate('ai.confirm_hint')}</Text>
+        <View className="flex-row justify-end gap-2">
+          <GhostButton size="sm" color="default" label={translate('common.cancel')} onPress={onCancel} />
+          <SolidButton size="sm" color="primary" label={translate('common.confirm')} onPress={onConfirm} />
+        </View>
       </View>
-      <Text className="text-xs text-muted-foreground">{translate('ai.confirm_hint')}</Text>
-      <View className="flex-row justify-end gap-2">
-        <GhostButton size="sm" color="default" label={translate('common.cancel')} onPress={onCancel} />
-        <SolidButton size="sm" color="primary" label={translate('common.confirm')} onPress={onConfirm} />
-      </View>
-    </View>
+    </Animated.View>
   );
 }

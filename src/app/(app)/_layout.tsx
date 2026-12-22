@@ -39,6 +39,9 @@ function LastPrimaryTabRouter() {
   return null;
 }
 
+// The tab bar swaps these with router.replace, which would otherwise play the native push transition.
+const TAB_OPTIONS = { animation: 'none' } as const;
+
 export default function AppLayout() {
   const theme = useThemeConfig();
   const isFirstTime = useAppStore.use.isFirstTime();
@@ -54,14 +57,14 @@ export default function AppLayout() {
         contentStyle: theme.dark ? defaultStyles.backgroundDark : defaultStyles.background,
       }}
       >
-        <Stack.Screen name="index" />
-        <Stack.Screen name="categories" />
+        <Stack.Screen name="index" options={TAB_OPTIONS} />
+        <Stack.Screen name="categories" options={TAB_OPTIONS} />
         <Stack.Screen name="categories/new" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="categories/[id]" />
         <Stack.Screen name="categories/[id]/edit" options={{ presentation: 'fullScreenModal' }} />
-        <Stack.Screen name="stats" />
+        <Stack.Screen name="stats" options={TAB_OPTIONS} />
         <Stack.Screen name="settings" />
-        <Stack.Screen name="transactions" />
+        <Stack.Screen name="transactions" options={TAB_OPTIONS} />
         <Stack.Screen name="transactions/new" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="transactions/[id]" />
         <Stack.Screen name="accounts" />

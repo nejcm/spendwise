@@ -87,7 +87,7 @@ export function AccountsScreen() {
                       )}
                 </>
               )}
-          {archived.length > 0 && <ArchivedAccounts accounts={archived} />}
+          <ArchivedAccounts accounts={archived} />
           {accounts.length > 1 && (
             <Text className="pt-4 text-center text-meta text-muted-foreground">{translate('accounts.sorting_tips')}</Text>
           )}

@@ -65,8 +65,9 @@ export function selectNextBill(rules: ScheduledTransactionWithDetails[], activeA
 }
 
 export type SetupStepKey = 'profile' | 'transaction' | 'budget' | 'accounts';
+export type SetupStep = { key: SetupStepKey; done: boolean };
 
-export function getSetupSteps(state: { profileName: string; hasTransactions: boolean; hasBudget: boolean; accountCount: number }): { key: SetupStepKey; done: boolean }[] {
+export function getSetupSteps(state: { profileName: string; hasTransactions: boolean; hasBudget: boolean; accountCount: number }): SetupStep[] {
   return [
     { key: 'profile', done: state.profileName.trim().length > 0 },
     { key: 'transaction', done: state.hasTransactions },

@@ -1,11 +1,12 @@
 import type { AutoBackupFileEntry, AutoBackupInterval } from '@/features/imports-export/backup-file';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import * as React from 'react';
-import { ActivityIndicator, Card, Collapse, ListRow, ModalSheet, SectionHeader, SegmentedControl, SolidButton, Text, useModalSheet, View } from '@/components/ui';
+import { ActivityIndicator, Alert, Card, Collapse, ListRow, ModalSheet, SectionHeader, SegmentedControl, SolidButton, Text, useModalSheet, View } from '@/components/ui';
 import { Download, Upload } from '@/components/ui/icon';
 import { translateCount } from '@/features/categories/helpers';
 import { formatInstant } from '@/features/formatting/helpers';
 import { DEFAULT_AUTO_BACKUP_RETENTION, listAutoBackupFiles } from '@/features/imports-export/backup-file';
+import { isGoogleBackupEnabled, setGoogleBackupEnabled } from '@/features/imports-export/google-backup';
 import { useBackUpNow, useRestoreAutoBackup } from '@/features/imports-export/hooks';
 import { ToggleRow } from '@/features/settings/components/toggle-row';
 import { cn } from '@/lib/cn';
@@ -112,6 +113,34 @@ export function AutoBackupSection() {
             onChange={(value) => updateAutoBackup({ interval: value })}
           />
         </Collapse>
+      </Card>
+    </>
+  );
+}
+
+export function GoogleBackupSection() {
+  const [enabled, setEnabled] = React.useState(isGoogleBackupEnabled);
+
+  const change = (on: boolean) => {
+    try {
+      setGoogleBackupEnabled(on);
+    }
+    catch {
+      Alert.alert(translate('common.error'), translate('import-export.google_backup_error'));
+    }
+    setEnabled(isGoogleBackupEnabled());
+  };
+
+  return (
+    <>
+      <SectionHeader title={translate('import-export.google_backup_section_title')} />
+      <Card className="px-4">
+        <ToggleRow
+          title={translate('import-export.google_backup_title')}
+          description={translate('import-export.google_backup_meta')}
+          checked={enabled}
+          onChange={change}
+        />
       </Card>
     </>
   );

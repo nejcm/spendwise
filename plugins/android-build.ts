@@ -1,6 +1,6 @@
 import type { ExpoConfig } from '@expo/config';
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { AndroidConfig, withAndroidManifest, withAppBuildGradle, withDangerousMod, withGradleProperties } from 'expo/config-plugins';
 
@@ -98,4 +98,25 @@ export function withBackupRules(cfg: ExpoConfig): ExpoConfig {
     app.$['android:dataExtractionRules'] = '@xml/data_extraction_rules';
     return config;
   });
+}
+
+/** Sends nothing to Google backup unless the user turned it on in the app; see GoogleBackupAgent.kt. */
+export function withGoogleBackupAgent(cfg: ExpoConfig): ExpoConfig {
+  const withAgent = withDangerousMod(cfg, ['android', (config) => {
+    const dir = path.join(config.modRequest.platformProjectRoot, 'app/src/main/java/com/nejcm/spendwise/backup');
+    mkdirSync(dir, { recursive: true });
+    copyFileSync(path.join(config.modRequest.projectRoot, 'plugins/GoogleBackupAgent.kt'), path.join(dir, 'GoogleBackupAgent.kt'));
+    return config;
+  }]);
+  return withAndroidManifest(withAgent, (config) => {
+    setBackupAgent(config.modResults);
+    return config;
+  });
+}
+
+export function setBackupAgent(manifest: AndroidConfig.Manifest.AndroidManifest) {
+  const attributes: Record<string, string | undefined> = AndroidConfig.Manifest.getMainApplicationOrThrow(manifest).$;
+  attributes['android:backupAgent'] = 'com.nejcm.spendwise.backup.GoogleBackupAgent';
+  // Without this, Android expects an app with its own agent to use key-value backup and skips its files.
+  attributes['android:fullBackupOnly'] = 'true';
 }

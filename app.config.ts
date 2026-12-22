@@ -4,7 +4,7 @@ import type { AppIconBadgeConfig } from 'app-icon-badge/types';
 /* eslint-disable perfectionist/sort-imports -- tsx/cjs must be loaded before env.ts is imported */
 import 'tsx/cjs';
 import Env from './env';
-import { withBackupRules, withGradleProps, withR8Optimization } from './plugins/android-build';
+import { withBackupRules, withGoogleBackupAgent, withGradleProps, withR8Optimization } from './plugins/android-build';
 /* eslint-enable perfectionist/sort-imports */
 
 const EXPO_ACCOUNT_OWNER = 'ncncm';
@@ -29,7 +29,7 @@ const appIconBadgeConfig: AppIconBadgeConfig = {
 };
 
 export default ({ config }: ConfigContext): ExpoConfig =>
-  withBackupRules(withR8Optimization(withGradleProps({
+  withGoogleBackupAgent(withBackupRules(withR8Optimization(withGradleProps({
     ...config,
     name: Env.EXPO_PUBLIC_NAME,
     description: `${Env.EXPO_PUBLIC_NAME} is a free, local-first finance app with private on-device data and optional AI features.`,
@@ -168,4 +168,4 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     runtimeVersion: {
       policy: 'appVersion',
     },
-  } as ExpoConfig)));
+  } as ExpoConfig))));

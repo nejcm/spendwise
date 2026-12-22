@@ -3,6 +3,7 @@ import type { ImportProps } from '@/features/imports-export/import';
 import { useMutation } from '@tanstack/react-query';
 import * as React from 'react';
 import { useState } from 'react';
+import { Platform } from 'react-native';
 import { ActivityIndicator, Alert, Card, ListRow, SectionHeader, Text } from '@/components/ui';
 import { ArrowUp, FileText, Upload } from '@/components/ui/icon';
 import { IS_AUTO_BACKUP_SUPPORTED } from '@/features/imports-export/backup-file';
@@ -14,7 +15,7 @@ import { SettingsPage } from '@/features/settings/components/settings-page';
 import { cn } from '@/lib/cn';
 import { translate } from '@/lib/i18n';
 import { getCsvMapping } from '@/lib/store/store';
-import { AutoBackupSection, LastBackupCard } from './auto-backup-section';
+import { AutoBackupSection, GoogleBackupSection, LastBackupCard } from './auto-backup-section';
 
 const initialCsvState: ImportProps['state'] = {
   headers: [],
@@ -93,6 +94,7 @@ export function ImportScreen() {
                     <>
                       <LastBackupCard />
                       <AutoBackupSection />
+                      {Platform.OS === 'android' && <GoogleBackupSection />}
                     </>
                   )
                 : (

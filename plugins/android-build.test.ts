@@ -1,4 +1,9 @@
-import { BACKUP_RULES, GRADLE_PROPERTIES, rewriteProguardFile } from './android-build';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { GOOGLE_BACKUP_FLAG } from '@/features/imports-export/google-backup';
+import { BACKUP_RULES, GRADLE_PROPERTIES, rewriteProguardFile, setBackupAgent } from './android-build';
+
+jest.mock('expo-file-system', () => ({}));
 
 // Verbatim from Expo SDK 57's templates/expo-template-bare-minimum/android/app/build.gradle.
 const TEMPLATE_RELEASE_BLOCK = `
@@ -83,5 +88,25 @@ describe('backup rules', () => {
   it.each(Object.entries(BACKUP_RULES))('%s excludes the AI keys and nothing else', (_name: string, xml: string) => {
     expect(xml).toContain('<exclude domain="sharedpref" path="SecureStore.xml"/>');
     expect(xml).not.toContain('<include');
+  });
+});
+
+describe('google backup agent', () => {
+  const agent = readFileSync(path.join(__dirname, 'GoogleBackupAgent.kt'), 'utf8');
+
+  it('is registered for full backups and leaves the backup rules in place', () => {
+    const $ = { 'android:name': '.MainApplication', 'android:dataExtractionRules': '@xml/data_extraction_rules' };
+    setBackupAgent({ manifest: { $: { 'xmlns:android': '' }, queries: [], application: [{ $ }] } });
+
+    expect($).toEqual({
+      'android:name': '.MainApplication',
+      'android:dataExtractionRules': '@xml/data_extraction_rules',
+      'android:backupAgent': `${/^package (.+)$/m.exec(agent)?.[1]}.${/^class (\w+)/m.exec(agent)?.[1]}`,
+      'android:fullBackupOnly': 'true',
+    });
+  });
+
+  it('checks the same file the app writes', () => {
+    expect(agent).toContain(`File(filesDir, "${GOOGLE_BACKUP_FLAG}").isFile`);
   });
 });

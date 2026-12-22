@@ -45,7 +45,7 @@ function useRows(action: WriteAction): { title: string; rows: Row[] } {
     case 'create_recurring_rule': {
       const { rule } = action;
       const rows: Row[] = [
-        [translate('transactions.type'), translate(`common.${rule.type}`)],
+        [translate('transactions.type'), translate(`transactions.${rule.type}`)],
         [translate('common.amount'), formatCurrency(action.amount, rule.currency, { numberFormat, currencyFormat })],
         [translate('transactions.account'), action.accountName],
         [translate('common.category'), action.categoryName],

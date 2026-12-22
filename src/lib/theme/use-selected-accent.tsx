@@ -7,12 +7,14 @@ import { ACCENT_VARIABLES } from './accent';
 const DEFAULT_ACCENT: AccentType = 'spendwise';
 
 // Legacy accents have no soft/line shades; #RRGGBBAA tints of the accent stand in.
-function accentCSSVariables({ accent, accentForeground, accentSoft, accentLine }: AccentVariables['light']) {
+function accentCSSVariables({ accent, accentForeground, accentSoft, accentLine, fab, fabForeground }: AccentVariables['light']) {
   return {
     '--color-accent': accent,
     '--color-accent-foreground': accentForeground,
     '--color-accent-soft': accentSoft ?? `${accent}1f`,
     '--color-accent-line': accentLine ?? `${accent}4d`,
+    '--color-fab': fab ?? accent,
+    '--color-fab-foreground': fabForeground ?? accentForeground,
   };
 }
 

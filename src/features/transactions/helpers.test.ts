@@ -7,13 +7,13 @@ describe('deriveFxRate / fxRateText', () => {
 
   it('derives the rate from the stored amounts, ignoring sign', () => {
     expect(deriveFxRate(spotify)).toBeCloseTo(0.846, 4);
-    expect(fxRateText(spotify, format)).toBe('$1 = €0.846');
+    expect(fxRateText(spotify, 'stop-space')).toBe('1\u00A0USD = 0.846\u00A0EUR');
   });
 
   it('has no rate when nothing was converted', () => {
     expect(deriveFxRate({ ...spotify, currency: 'EUR' })).toBeNull();
     expect(deriveFxRate({ ...spotify, amount: 0 })).toBeNull();
-    expect(fxRateText({ ...spotify, currency: 'EUR' }, format)).toBeNull();
+    expect(fxRateText({ ...spotify, currency: 'EUR' }, 'stop-space')).toBeNull();
   });
 });
 

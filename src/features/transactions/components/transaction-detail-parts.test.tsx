@@ -78,6 +78,19 @@ describe('transaction detail parts', () => {
     expect(screen.queryByText('Lunch')).toBeNull();
   });
 
+  it('shows a short note title whole and clamps a longer one', () => {
+    const short = 'Lunch';
+    const long = 'A very long note '.repeat(20).trim();
+    render(
+      <>
+        <DetailHero transaction={txn({ type: 'expense', is_adjustment: 0, note: short })} />
+        <DetailHero transaction={txn({ type: 'expense', is_adjustment: 0, note: long })} />
+      </>,
+    );
+    expect(screen.getByText(short).props.numberOfLines).toBeUndefined();
+    expect(screen.getByText(long).props.numberOfLines).toBe(2);
+  });
+
   it('keeps the note row when a merchant is the title', () => {
     render(<DetailRows transaction={txn({ type: 'expense', is_adjustment: 0, note: 'Lunch', merchant_name: 'Cafe' })} />);
     expect(screen.getByText('Lunch')).toBeOnTheScreen();

@@ -27,10 +27,12 @@ export function deriveFxRate(t: Pick<Transaction, 'amount' | 'baseAmount' | 'cur
 
 export function fxRateText(
   t: Pick<Transaction, 'amount' | 'baseAmount' | 'currency' | 'baseCurrency'>,
-  format: { numberFormat: NumberFormat; currencyFormat: CurrencyFormat },
+  numberFormat: NumberFormat,
 ): string | null {
   const rate = deriveFxRate(t);
   if (rate === null) return null;
+  // Codes, not symbols: USD, CAD and AUD all share "$".
+  const format = { numberFormat, currencyFormat: 'code-after' } as const;
   const one = formatCurrency(100, t.currency, { ...format, fractionDigits: 0 });
   return `${one} = ${formatCurrency(rate * 100, t.baseCurrency, { ...format, fractionDigits: 4 })}`;
 }

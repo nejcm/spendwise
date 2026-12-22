@@ -19,16 +19,19 @@ import { MerchantLogo } from './merchant-logo';
 
 const HERO_DATE_FORMAT = 'EEEE, MMM d';
 const SHORT_DATE_FORMAT = 'MMM d';
-// A note this short shows whole in the two-line hero title, so a Note row would only repeat it.
-const TITLE_FITS_CHARS = 40;
+const SHORT_NOTE_CHARS = 40;
+
+// A short note that is already the hero title is shown whole there, so a Note row would only repeat it.
+function isNoteTitle(t: TransactionWithCategory) {
+  return !!t.note && t.note === transactionDisplayName(t) && t.note.length <= SHORT_NOTE_CHARS;
+}
 
 export function DetailHero({ transaction: t, onAmountPress }: { transaction: TransactionWithCategory; onAmountPress?: () => void }) {
   const numberFormat = useAppStore.use.numberFormat();
-  const currencyFormat = useAppStore.use.currencyFormat();
   const isForeign = t.currency !== t.baseCurrency;
   const date = formatDate(t.date, HERO_DATE_FORMAT);
   const paid = isForeign
-    ? translate('transactions.detail.paid', { amount: formatCurrency(Math.abs(t.amount), t.currency, { numberFormat, currencyFormat }) })
+    ? translate('transactions.detail.paid', { amount: formatCurrency(Math.abs(t.amount), t.currency, { numberFormat, currencyFormat: 'code-after' }) })
     : null;
 
   return (
@@ -38,7 +41,7 @@ export function DetailHero({ transaction: t, onAmountPress }: { transaction: Tra
           ? <MerchantLogo slug={t.merchant_logo_slug} size={36} withBg={false} />
           : <Text className="text-[32px]">{t.category_icon || (t.type === 'transfer' ? '⇄' : '?')}</Text>}
       </IconTile>
-      <Text className="pt-2 text-center text-xl font-semibold" numberOfLines={2}>{transactionDisplayName(t)}</Text>
+      <Text className="pt-2 text-center text-xl font-semibold" numberOfLines={isNoteTitle(t) ? undefined : 2}>{transactionDisplayName(t)}</Text>
       <Pressable
         disabled={!onAmountPress}
         onPress={onAmountPress}
@@ -91,13 +94,11 @@ function openMaps(location: string) {
 export function DetailRows({ transaction: t, rule }: { transaction: TransactionWithCategory; rule?: TransactionRule | null }) {
   const router = useRouter();
   const numberFormat = useAppStore.use.numberFormat();
-  const currencyFormat = useAppStore.use.currencyFormat();
   const { data: accounts = [] } = useAccounts();
   const account = accounts.find((a) => a.id === t.account_id);
-  const rate = fxRateText(t, { numberFormat, currencyFormat });
+  const rate = fxRateText(t, numberFormat);
   const frequency = rule && FREQUENCY_OPTIONS.find((o) => o.value === rule.frequency)?.label;
   const withIcon = (icon: string | null | undefined, name: string | null) => `${icon ?? ''} ${name ?? ''}`.trim();
-  const noteIsTitle = !!t.note && t.note === transactionDisplayName(t) && t.note.length <= TITLE_FITS_CHARS;
 
   const rows: { key: string; label: string; value: string; onPress?: () => void; full?: boolean }[] = [
     ...(t.category_id && t.category_name
@@ -112,7 +113,7 @@ export function DetailRows({ transaction: t, rule }: { transaction: TransactionW
       ? [{ key: 'rule', label: translate('transactions.detail.repeats'), value: rule.is_active ? translate('transactions.detail.repeats_value', { frequency: frequency ?? rule.frequency, date: formatDate(rule.next_due_date, SHORT_DATE_FORMAT) }) : `${frequency ?? rule.frequency} · ${translate('common.paused')}`, onPress: () => router.push(`/scheduled/${rule.id}`) }]
       : []),
     ...(t.location ? [{ key: 'where', label: translate('transactions.detail.where'), value: t.location, onPress: () => openMaps(t.location!) }] : []),
-    ...(t.note && !noteIsTitle ? [{ key: 'note', label: translate('transactions.note'), value: t.note, full: true }] : []),
+    ...(t.note && !isNoteTitle(t) ? [{ key: 'note', label: translate('transactions.note'), value: t.note, full: true }] : []),
   ];
 
   return (

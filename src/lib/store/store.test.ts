@@ -1,4 +1,5 @@
 import type { ColumnMapping } from '@/features/imports-export/csv-parser';
+import { getLocales } from 'expo-localization';
 import { storage } from '@/lib/storage';
 import { clearAppStore, getCsvMapping, saveCsvMapping, selectIsAiEnabled, selectIsAiFeatureOn, setLastPrimaryTabPath, setMonthStartDay, setPeriodSelection, useAppStore } from './store';
 
@@ -49,6 +50,24 @@ describe('app store actions', () => {
     expect(state.openTxOnCreate).toBe(false);
     expect(state.notifications).toMatchObject({ upcomingBillsDays: 1, lowBalance: true, lowBalanceThresholdCents: 10000 });
     expect(state.autoBackup.retention).toBe(5);
+  });
+
+  it('takes new-install formats from the device locale', () => {
+    const formats = () => {
+      clearAppStore();
+      const { currency, currencyFormat, dateFormat, numberFormat } = useAppStore.getState();
+      return { currency, currencyFormat, dateFormat, numberFormat };
+    };
+    const enLocales = getLocales();
+    expect(formats()).toEqual({ currency: 'USD', currencyFormat: 'symbol-before', dateFormat: 'MMM d, yyyy', numberFormat: 'stop-space' });
+
+    jest.mocked(getLocales).mockReturnValue([{ ...enLocales[0], languageTag: 'de-DE', languageCode: 'de', decimalSeparator: ',', currencyCode: 'EUR' }]);
+    try {
+      expect(formats()).toEqual({ currency: 'EUR', currencyFormat: 'symbol-after', dateFormat: 'dd.MM.yyyy', numberFormat: 'comma-space' });
+    }
+    finally {
+      jest.mocked(getLocales).mockReturnValue(enLocales);
+    }
   });
 
   it('stores the last primary tab path', () => {

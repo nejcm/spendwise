@@ -61,14 +61,14 @@ export function SnackbarHost() {
       exiting={FadeOutDown.duration(180)}
       style={{ position: 'absolute', left: 16, right: 16, bottom: NAV_BAR_HEIGHT + Math.max(insets.bottom, TAB_BAR_PADDING) + GAP_ABOVE_TAB_BAR }}
     >
-      <View className="flex-row items-center gap-3 rounded-card bg-fab py-3 pr-2 pl-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.22)]">
+      <View className="flex-row items-center gap-3 rounded-card bg-foreground py-3 pr-2 pl-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.22)]">
         <View className="size-8 items-center justify-center rounded-full bg-accent">
           <SnackbarIcon icon={icon} />
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="text-row font-semibold text-fab-foreground">{title}</Text>
+          <Text className="text-row font-semibold text-background">{title}</Text>
           {!!subtitle && (
-            <Text numberOfLines={1} className="text-meta text-fab-foreground opacity-75">{subtitle}</Text>
+            <Text numberOfLines={1} className="text-meta text-background opacity-75">{subtitle}</Text>
           )}
         </View>
         {undo && (
@@ -78,7 +78,7 @@ export function SnackbarHost() {
             style={getPressedStyle}
             className="h-10 justify-center rounded-full px-3"
           >
-            <Text className="text-row font-semibold text-fab-foreground">{translate('common.undo')}</Text>
+            <Text className="text-row font-semibold text-background">{translate('common.undo')}</Text>
           </Pressable>
         )}
         {view && (
@@ -86,9 +86,9 @@ export function SnackbarHost() {
             accessibilityRole="button"
             onPress={() => runAndHide(view)}
             style={getPressedStyle}
-            className="h-10 justify-center rounded-full bg-fab-foreground px-3.5"
+            className="h-10 justify-center rounded-full bg-background px-3.5"
           >
-            <Text className="text-row font-semibold text-fab">{translate('common.view')}</Text>
+            <Text className="text-row font-semibold text-foreground">{translate('common.view')}</Text>
           </Pressable>
         )}
       </View>

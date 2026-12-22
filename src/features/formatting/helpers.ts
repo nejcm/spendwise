@@ -6,7 +6,8 @@ import i18n from 'i18next';
 import { calendarDateToUnix, unixToCalendarDate, unixToDate } from '@/lib/date/helpers';
 import { localDateFormat } from '@/lib/date/labels';
 import { translate } from '@/lib/i18n';
-import { DEFAULT_DATE_FORMAT, DEFAULT_USER_CURRENCY } from '../../config';
+import { getAppState } from '@/lib/store/store';
+import { DEFAULT_USER_CURRENCY } from '../../config';
 import { shortenNumberString } from '../../lib/number';
 import { CURRENCIES_MAP } from '../currencies';
 
@@ -132,7 +133,7 @@ function format(date: Date, displayFormat: string): string {
 function formatRelativeOrDate(date: Date, displayFormat?: string): string {
   if (isToday(date)) return translate('common.today');
   if (isYesterday(date)) return translate('common.yesterday');
-  return format(date, displayFormat || DEFAULT_DATE_FORMAT);
+  return format(date, displayFormat || getAppState().dateFormat);
 }
 
 /**
@@ -147,7 +148,7 @@ export function formatDate(unix: number, displayFormat?: string): string {
   return formatRelativeOrDate(unixToCalendarDate(unix), displayFormat);
 }
 export function formatDateFull(unix: number, displayFormat?: string): string {
-  return format(unixToCalendarDate(unix), displayFormat || DEFAULT_DATE_FORMAT);
+  return format(unixToCalendarDate(unix), displayFormat || getAppState().dateFormat);
 }
 
 /**
@@ -159,7 +160,7 @@ export function formatInstant(unix: number, displayFormat?: string): string {
   return formatRelativeOrDate(unixToDate(unix), displayFormat);
 }
 export function formatInstantFull(unix: number, displayFormat?: string): string {
-  return format(unixToDate(unix), displayFormat || DEFAULT_DATE_FORMAT);
+  return format(unixToDate(unix), displayFormat || getAppState().dateFormat);
 }
 
 /**

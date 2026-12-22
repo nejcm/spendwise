@@ -46,7 +46,7 @@ export const adjustmentFormSchema = transactionFormFields.extend({
 
 export const TRANSACTION_TYPE_OPTIONS: { label: string; value: TransactionType }[] = [
   { label: translate('common.expense'), value: 'expense' },
-  { label: translate('common.income'), value: 'income' },
+  { label: translate('transactions.income'), value: 'income' },
   { label: translate('transactions.form.transfer_type'), value: 'transfer' },
 ];
 

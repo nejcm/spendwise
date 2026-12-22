@@ -30,14 +30,15 @@ export function NetWorthCard({ accounts }: { accounts: AccountWithBalance[] }) {
       {shares.length > 0 && (
         <>
           <View accessible accessibilityRole="image" accessibilityLabel={shares.map(({ label }) => label).join(', ')} className="h-2.5 flex-row gap-0.75 overflow-hidden rounded-full">
+            {/* Native clears the class colour when the style has an undefined backgroundColor; web ignores it. */}
             {shares.map(({ type, share, color }) => (
-              <View key={type} className={cn(!color && 'bg-negative/70 dark:bg-negative')} style={{ flex: share, minWidth: 4, backgroundColor: color }} />
+              <View key={type} className={cn(!color && 'bg-negative/70 dark:bg-negative')} style={{ flex: share, minWidth: 4, ...(color && { backgroundColor: color }) }} />
             ))}
           </View>
           <View className="flex-row flex-wrap gap-x-4 gap-y-1">
             {shares.map(({ type, label, color }) => (
               <View key={type} className="flex-row items-center gap-1.5">
-                <View className={cn('size-2 rounded-full', !color && 'bg-negative/70 dark:bg-negative')} style={{ backgroundColor: color }} />
+                <View className={cn('size-2 rounded-full', !color && 'bg-negative/70 dark:bg-negative')} style={color ? { backgroundColor: color } : undefined} />
                 <Text className="text-meta text-muted-foreground">{label}</Text>
               </View>
             ))}

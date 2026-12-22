@@ -23,7 +23,7 @@ import AssistantMessage from '@/features/ai/components/assistant-message';
 import AssistantMessageWeb from '@/features/ai/components/assistant-message.web';
 import { IS_WEB } from '@/lib/base';
 import { cn } from '@/lib/cn';
-import { getPeriodLabel } from '@/lib/date/labels';
+import { getPeriodLabel, localDateFormat } from '@/lib/date/labels';
 import { translate } from '@/lib/i18n';
 import { goBackOrFallback } from '@/lib/routing';
 import { useAppStore } from '@/lib/store/store';
@@ -122,7 +122,7 @@ function ChatHeader({ hasKey, canStartNewChat, onNewChat }: { hasKey: boolean; c
 
 function chatTime(createdAt: number | undefined) {
   if (!createdAt) return null;
-  return format(createdAt, isToday(createdAt) ? 'HH:mm' : 'MMM d, HH:mm');
+  return format(createdAt, isToday(createdAt) ? 'HH:mm' : localDateFormat('MMM d, HH:mm'));
 }
 
 function ScopeRow({ startedAt, onApply }: { startedAt: number | undefined; onApply: (scope: AiScope, accountsChanged: boolean) => void }) {

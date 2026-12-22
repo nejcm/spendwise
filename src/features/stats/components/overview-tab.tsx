@@ -182,7 +182,7 @@ function PeriodTrend({ selection, startDate, endDate }: Pick<PeriodProps, 'selec
       >
         {bars.map((bar, i) => (
           <View key={bar.start} className="flex-1 flex-row items-end justify-center gap-0.75" style={{ opacity: isSplit || i === last ? 1 : PAST_OPACITY }}>
-            <View className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: heightOf(bar.expense), backgroundColor: i === last ? colors[getBudgetState(bar.expense, budget)] : colors.past }} />
+            <View className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: heightOf(bar.expense), backgroundColor: i === last ? colors[getBudgetState(bar.expense, budget)] : isSplit ? colors.normal : colors.past }} />
             <View className="max-w-4 flex-1 rounded-t-[3px]" style={{ height: heightOf(bar.income), backgroundColor: colors.muted, opacity: !isSplit && i === last ? PAST_OPACITY : 1 }} />
           </View>
         ))}

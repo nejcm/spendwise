@@ -1,5 +1,6 @@
 import type { CurrencyFormat, NumberFormat } from './constants';
 import i18n from 'i18next';
+import { setDateFormat } from '@/lib/store/store';
 import { formatCurrency, formatDateFull, formatInstantFull, formatNumber, splitAmount } from './helpers';
 
 const number = 1234.56;
@@ -19,12 +20,21 @@ describe('formatting helpers', () => {
     expect(formatDateFull(instant, 'yyyy-MM-dd')).toBe('2026-07-01');
   });
 
+  it('falls back to the date format picked in settings', () => {
+    const day = Date.UTC(2026, 9, 15) / 1000;
+    setDateFormat('dd.MM.yyyy');
+    expect(formatDateFull(day)).toBe('15.10.2026');
+    setDateFormat('MMM d, yyyy');
+    expect(formatDateFull(day)).toBe('Oct 15, 2026');
+  });
+
   it('localizes month and day names to the app language, leaving numeric formats alone', async () => {
     const day = Date.UTC(2026, 9, 15) / 1000;
     expect(formatDateFull(day, 'EEEE, MMM d')).toBe('Thursday, Oct 15');
     await i18n.changeLanguage('de');
     try {
       expect(formatDateFull(day, 'EEEE, MMM d')).toBe('Donnerstag, 15. Okt.');
+      expect(formatDateFull(day, 'EEE MMM d')).toBe('Do. 15. Okt.');
       expect(formatDateFull(day, 'MMM d, yyyy')).toBe('Okt. 15, 2026');
       expect(formatDateFull(day, 'dd.MM.yyyy')).toBe('15.10.2026');
     }

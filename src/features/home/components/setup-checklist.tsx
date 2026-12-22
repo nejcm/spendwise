@@ -5,13 +5,11 @@ import * as React from 'react';
 import { Pressable, View } from 'react-native';
 import { getPressedStyle, Text, useModalSheet } from '@/components/ui';
 import { Check, ChevronRight, Upload } from '@/components/ui/icon';
-import { useCategories } from '@/features/categories/api';
 import { BudgetSheet } from '@/features/stats/components/budget-sheet';
-import { useGlobalBudget } from '@/features/stats/hooks';
 import { cn } from '@/lib/cn';
 import { translate } from '@/lib/i18n';
-import { hideSetupChecklist, useAppStore } from '@/lib/store/store';
-import { getSetupSteps } from '../helpers';
+import { hideSetupChecklist } from '@/lib/store/store';
+import { useSetupSteps } from '../hooks';
 
 const STEP_HREFS: Record<Exclude<SetupStepKey, 'budget'>, Href> = {
   profile: '/settings/profile',
@@ -21,15 +19,10 @@ const STEP_HREFS: Record<Exclude<SetupStepKey, 'budget'>, Href> = {
 
 export function SetupChecklist({ accountCount, hasTransactions }: { accountCount: number; hasTransactions: boolean }) {
   const router = useRouter();
-  const profileName = useAppStore.use.profile().name;
-  const hidden = useAppStore((state) => !!state.setupChecklistHidden);
-  const { data: globalBudget } = useGlobalBudget();
-  const { data: categories = [] } = useCategories();
   const budgetSheet = useModalSheet();
-  const hasBudget = !!globalBudget?.amountCents || categories.some((category) => (category.budget ?? 0) > 0);
-  const steps = getSetupSteps({ profileName, hasTransactions, hasBudget, accountCount });
+  const steps = useSetupSteps({ accountCount, hasTransactions });
+  if (!steps) return null;
   const doneCount = steps.filter((step) => step.done).length;
-  if (doneCount === steps.length || (hasTransactions && hidden)) return null;
 
   return (
     <View>

@@ -28,6 +28,8 @@ type AccentColors = {
   accentForeground: string;
   accentSoft?: string;
   accentLine?: string;
+  fab?: string;
+  fabForeground?: string;
 };
 
 export type AccentVariables = {
@@ -88,7 +90,7 @@ export const ACCENT_LABEL_KEYS: Record<AccentType, TxKeyPath> = {
 export const ACCENT_VARIABLES: Record<AccentType, AccentVariables> = {
   spendwise: {
     bg: 'bg-[#6b4fd8] dark:bg-[#d4f05a]',
-    light: { accent: '#6b4fd8', accentForeground: '#ffffff', accentSoft: '#efeafc', accentLine: '#ddd3f7' },
+    light: { accent: '#6b4fd8', accentForeground: '#ffffff', accentSoft: '#efeafc', accentLine: '#ddd3f7', fab: '#17151c', fabForeground: '#ffffff' },
     dark: { accent: '#d4f05a', accentForeground: '#111214', accentSoft: '#222327', accentLine: '#34353b' },
   },
   black: {

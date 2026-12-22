@@ -56,7 +56,7 @@ export function HomeScreen() {
                   <>
                     <View className="gap-3">
                       <BalanceCard isEmpty={false} />
-                      <MonthBudgetCard />
+                      <MonthBudgetCard accountCount={accounts.length} />
                     </View>
                     <QuickActions />
                     <SetupChecklist accountCount={accounts.length} hasTransactions />

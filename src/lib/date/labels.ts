@@ -7,6 +7,7 @@ import { currentPeriodSelection } from './helpers';
 const DAY_FIRST: Record<string, string> = {
   'MMM d': 'd. MMM',
   'MMMM d': 'd. MMMM',
+  'EEE MMM d': 'EEE d. MMM',
   'EEE, MMM d': 'EEE, d. MMM',
   'EEEE, MMM d': 'EEEE, d. MMM',
   'MMM d, HH:mm': 'd. MMM, HH:mm',

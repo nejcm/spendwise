@@ -14,6 +14,7 @@ import { useCurrentYearMonth } from '@/lib/hooks/use-current-year-month';
 import { translate } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store/store';
 import { budgetOutlook, monthName } from '../helpers';
+import { useSetupSteps } from '../hooks';
 
 const DAY = 86_400;
 
@@ -29,7 +30,7 @@ function endsLabel(daysLeft: number) {
   return translate('home.budget.days_left', { count: daysLeft + 1 });
 }
 
-export function MonthBudgetCard() {
+export function MonthBudgetCard({ accountCount }: { accountCount: number }) {
   const yearMonth = useCurrentYearMonth();
   const [year, month] = yearMonth.split('-').map(Number);
   const selection = { mode: 'month', year, month } as const;
@@ -38,8 +39,8 @@ export function MonthBudgetCard() {
   const limit = budget ? scaleGlobalBudget(budget, selection) : 0;
   const sheet = useModalSheet();
   const title = translate('home.budget.title', { month: monthName(month - 1) });
-  const checklistOffersBudget = useAppStore((state) => !state.setupChecklistHidden);
-  if (!limit && checklistOffersBudget) return null;
+  const setupSteps = useSetupSteps({ accountCount, hasTransactions: true });
+  if (!limit && setupSteps) return null;
 
   return (
     <>
@@ -122,7 +123,7 @@ function BudgetOutlookCard({ title, limit, startDate, endDate, yearMonth, onPres
         >
           {billsPaid > 0 && <View className="bg-muted-foreground" style={{ width: width(billsPaid) }} />}
           {everyday > 0 && <View className={classes.bar} style={{ width: width(everyday) }} />}
-          {billsComing > 0 && <View className="min-w-1 bg-accent-line" style={{ width: width(billsComing) }} />}
+          {billsComing > 0 && <View className="min-w-1 bg-accent/40" style={{ width: width(billsComing) }} />}
         </View>
         <View className="flex-row justify-between gap-3">
           <Text className="text-meta text-muted-foreground tabular-nums">{translate('home.budget.spent_amount', { amount: money(spent) })}</Text>

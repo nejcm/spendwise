@@ -4,7 +4,7 @@
     {
       "name": "spendwise-web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["exec", "expo", "start", "--web", "--port", "8081", "--clear"],
+      "runtimeArgs": ["exec", "expo", "start", "--web", "--port", "8081"],
       "port": 8081
     }
   ]

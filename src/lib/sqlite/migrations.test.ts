@@ -68,7 +68,7 @@ describe('migration 6', () => {
   it('rejects an unknown category kind', async () => {
     const db = await createTestDb();
     await expect(db.runAsync(`INSERT INTO categories (id, name, color, kind) VALUES ('c', 'C', '#000', 'transfer')`))
-      // better-sqlite3 errors come from another realm under --runInBand, so toThrow's instanceof check fails
+      // better-sqlite3 errors come from another realm, so toThrow's instanceof check fails
       .rejects
       .toHaveProperty('message', expect.stringMatching(/CHECK constraint failed/));
   });

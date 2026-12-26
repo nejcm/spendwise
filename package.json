@@ -20,7 +20,6 @@
     "web": "expo start --web",
     "xcode": "xed -b ios",
     "doctor": "npx expo-doctor@latest",
-    "assets:jpg": "tsx scripts/svg-to-jpg.ts",
     "preinstall": "npx only-allow pnpm",
     "start:preview": "cross-env EXPO_PUBLIC_APP_ENV=preview pnpm run start",
     "prebuild:preview": "cross-env EXPO_PUBLIC_APP_ENV=preview STRICT_ENV_VALIDATION=1 pnpm run prebuild",
@@ -156,7 +155,6 @@
     "knip": "6.32.3",
     "lint-staged": "17.4.1",
     "np": "12.0.1",
-    "sharp": "0.35.4",
     "tailwindcss": "4.3.3",
     "tsx": "4.23.12",
     "typescript": "6.0.3"

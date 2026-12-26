@@ -1,9 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { PressableProps } from 'react-native';
-import { MotiView } from 'moti';
 import * as React from 'react';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { I18nManager, Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { useCSSVariable } from 'uniwind';
@@ -125,27 +125,20 @@ export function RadioIcon({ checked = false, size = 'md' }: IconProps) {
   const background = useCSSVariable('--color-gray-400') ?? '#CCCFD6';
   const color = checked ? String(foreground) : String(background);
   const SIZE = checkboxSizes[size];
+  const mounted = useSharedValue(false);
+  useEffect(() => {
+    mounted.value = true;
+  }, [mounted]);
+  const ringStyle = useAnimatedStyle(() => ({ borderColor: mounted.value ? withTiming(color, { duration: 100 }) : '#CCCFD6' }));
+  const dotStyle = useAnimatedStyle(() => ({ opacity: mounted.value ? withTiming(checked ? 1 : 0, { duration: 50 }) : 0 }));
+
   return (
-    <MotiView
-      style={{
-        height: SIZE,
-        width: SIZE,
-        borderColor: color,
-      }}
+    <Animated.View
+      style={[{ height: SIZE, width: SIZE }, ringStyle]}
       className="items-center justify-center rounded-xl border-2 bg-transparent"
-      from={{ borderColor: '#CCCFD6' }}
-      animate={{
-        borderColor: color,
-      }}
-      transition={{ borderColor: { duration: 100, type: 'timing' } }}
     >
-      <MotiView
-        className={`size-3 rounded-lg ${checked && 'bg-foreground'}`}
-        from={{ opacity: 0 }}
-        animate={{ opacity: checked ? 1 : 0 }}
-        transition={{ opacity: { duration: 50, type: 'timing' } }}
-      />
-    </MotiView>
+      <Animated.View className={`size-3 rounded-lg ${checked && 'bg-foreground'}`} style={dotStyle} />
+    </Animated.View>
   );
 }
 
@@ -173,35 +166,33 @@ export const Radio = Object.assign(RadioBase, {
 });
 
 export function SwitchIcon({ checked = false }: IconProps) {
-  const translateX = checked ? THUMB_OFFSET : WIDTH - THUMB_WIDTH - THUMB_OFFSET;
+  const offset = checked ? THUMB_OFFSET : WIDTH - THUMB_WIDTH - THUMB_OFFSET;
+  const translateX = I18nManager.isRTL ? offset : -offset;
 
   const foreground = useCSSVariable('--color-foreground') ?? '#000000';
   const background = useCSSVariable('--color-gray-400') ?? '#CCCFD6';
   const thumbColor = useCSSVariable('--color-surface') ?? '#FFFFFF';
   const backgroundColor = checked ? String(foreground) : String(background);
+  const trackStyle = useAnimatedStyle(() => ({ backgroundColor: withTiming(backgroundColor, { duration: 150 }) }));
+  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(translateX, { overshootClamping: true }) }] }));
 
   return (
     <View className="w-[50] justify-center">
       <View className="overflow-hidden rounded-full">
-        <MotiView
-          style={{ width: WIDTH, height: HEIGHT }}
-          animate={{ backgroundColor }}
-          transition={{ backgroundColor: { type: 'timing', duration: 150 } }}
-        />
+        <Animated.View style={[{ width: WIDTH, height: HEIGHT }, trackStyle]} />
       </View>
-      <MotiView
-        style={{
-          height: THUMB_HEIGHT,
-          width: THUMB_WIDTH,
-          position: 'absolute',
-          backgroundColor: String(thumbColor),
-          borderRadius: 13,
-          right: 0,
-        }}
-        animate={{
-          translateX: I18nManager.isRTL ? translateX : -translateX,
-        }}
-        transition={{ translateX: { overshootClamping: true } }}
+      <Animated.View
+        style={[
+          {
+            height: THUMB_HEIGHT,
+            width: THUMB_WIDTH,
+            position: 'absolute',
+            backgroundColor: String(thumbColor),
+            borderRadius: 13,
+            right: 0,
+          },
+          thumbStyle,
+        ]}
       />
     </View>
   );

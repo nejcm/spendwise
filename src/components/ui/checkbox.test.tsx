@@ -143,6 +143,11 @@ describe('checkbox, Radio & Switch components ', () => {
     expect(mockOnChange).toHaveBeenCalledWith(true);
   });
 
+  it.each([[true, -4], [false, -24]])('<Switch /> thumb rests at the right end for checked=%s', (checked: boolean, translateX: number) => {
+    setup(<Switch testID="switch" checked={checked} onChange={jest.fn()} accessibilityLabel="agree" />);
+    expect(JSON.stringify(screen.toJSON())).toContain(`"transform":[{"translateX":${translateX}}]`);
+  });
+
   it('<Switch /> should render the correct label', async () => {
     const mockOnChange = jest.fn((checked) => checked);
     const { user } = setup(

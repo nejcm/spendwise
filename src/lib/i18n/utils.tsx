@@ -1,8 +1,6 @@
-import type TranslateOptions from 'i18next';
 import type { Language } from '../../features/languages/types';
 import type { resources } from './resources';
 import type { RecursiveKeyOf } from './types';
-import { memoize } from 'es-toolkit/compat';
 import i18n from 'i18next';
 import { useCallback, useMemo } from 'react';
 
@@ -18,10 +16,17 @@ export type TxKeyPath = RecursiveKeyOf<DefaultLocale>;
 
 export const getLanguage = () => getAppState().language;
 
-export const translate = memoize(
-  (key: TxKeyPath, options = undefined) => i18n.t(key, options) as unknown as string,
-  (key: TxKeyPath, options: typeof TranslateOptions) => (options ? key + JSON.stringify(options) : key),
-);
+const translations = new Map<string, string>();
+
+export function translate(key: TxKeyPath, options?: any): string {
+  const cacheKey = options ? key + JSON.stringify(options) : key;
+  let text = translations.get(cacheKey);
+  if (text === undefined) {
+    text = i18n.t(key, options) as unknown as string;
+    translations.set(cacheKey, text);
+  }
+  return text;
+}
 
 function changeLanguage(lang: Language) {
   i18n.changeLanguage(lang);

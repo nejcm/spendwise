@@ -1,7 +1,6 @@
 import type { ActiveFilterChip } from './filters';
 import type { TransactionRouteParams, TransactionsRouteSeed } from './route-params';
 import type { FilterState } from './types';
-import { useDebouncedValue } from '@tanstack/react-pacer';
 import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import * as React from 'react';
@@ -14,6 +13,7 @@ import { useCategories } from '@/features/categories/api';
 import { formatCurrency } from '@/features/formatting/helpers';
 import { usePrefetchAdjacentPeriods } from '@/lib/data/prefetch';
 import { usePeriodRange } from '@/lib/hooks/use-current-year-month';
+import { useDebouncedValue } from '@/lib/hooks/use-debounced-value';
 import { translate } from '@/lib/i18n';
 import { setPeriodSelection, useAppStore } from '@/lib/store/store';
 import { transactionsQueryOptions, useHasUserTransactions, useTransactions } from './api';
@@ -26,9 +26,7 @@ import { countActiveFilters, DEFAULT_FILTERS, filterTransactions, getActiveFilte
 import { useTransactionSelection } from './hooks/selection';
 import { parseTransactionsRouteSeed } from './route-params';
 
-const debounceSettings = {
-  wait: 500,
-} as const;
+const SEARCH_DEBOUNCE_MS = 500;
 
 export function TransactionsScreen() {
   const params = useLocalSearchParams<TransactionRouteParams>();
@@ -46,7 +44,7 @@ export function TransactionsScreen() {
     setSearch(routeSeed.search);
     setFilters(routeSeed.filters);
   }
-  const [debouncedSearch] = useDebouncedValue(search, debounceSettings);
+  const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const filterSheet = useModalSheet();
   useEffect(() => {
     if (routeSeed.periodSelection) setPeriodSelection(routeSeed.periodSelection);

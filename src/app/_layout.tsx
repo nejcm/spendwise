@@ -115,10 +115,10 @@ function DevThemeToggle() {
 }
 
 const OUTFIT_WEB_FACES: Record<string, string> = {
-  400: require('node_modules/@expo-google-fonts/outfit/400Regular/Outfit_400Regular.ttf'),
-  500: require('node_modules/@expo-google-fonts/outfit/500Medium/Outfit_500Medium.ttf'),
-  600: require('node_modules/@expo-google-fonts/outfit/600SemiBold/Outfit_600SemiBold.ttf'),
-  700: require('node_modules/@expo-google-fonts/outfit/700Bold/Outfit_700Bold.ttf'),
+  400: require('@expo-google-fonts/outfit/400Regular/Outfit_400Regular.ttf'),
+  500: require('@expo-google-fonts/outfit/500Medium/Outfit_500Medium.ttf'),
+  600: require('@expo-google-fonts/outfit/600SemiBold/Outfit_600SemiBold.ttf'),
+  700: require('@expo-google-fonts/outfit/700Bold/Outfit_700Bold.ttf'),
 };
 
 // expo-font's useFonts can't register several weights under one family on web, so fontWeight would be synthesized.

@@ -43,6 +43,7 @@ module.exports = {
   coverageDirectory: '<rootDir>/coverage/',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    '^env$': '<rootDir>/env.ts',
     '^lucide-react-native$': require.resolve('lucide-react-native'),
   },
 };

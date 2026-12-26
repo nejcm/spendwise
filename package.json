@@ -136,7 +136,6 @@
     "@types/jest": "29.5.14",
     "@types/node": "^26.4.0",
     "@types/react": "19.2.18",
-    "babel-plugin-module-resolver": "5.0.3",
     "babel-preset-expo": "57.0.9",
     "better-sqlite3": "12.10.0",
     "cross-env": "10.1.0",

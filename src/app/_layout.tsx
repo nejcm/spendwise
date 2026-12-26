@@ -15,6 +15,7 @@ import { GlobalScanManager } from '@/components/global-scan-manager';
 import { SafeAreaView, View } from '@/components/ui';
 import { NavTabBar } from '@/components/ui/nav-tab-bar';
 import { SnackbarHost } from '@/components/ui/snackbar';
+import { SystemBars } from '@/components/ui/system-bars';
 import { DB_NAME } from '@/config';
 import { useCurrencyRates } from '@/features/currencies/api';
 import { AutoBackupProcessor } from '@/features/imports-export/auto-backup-processor';
@@ -146,6 +147,7 @@ function Providers({ children }: { children: React.ReactNode }) {
       <SafeAreaProvider>
         <KeyboardProvider>
           <ThemeProvider value={theme}>
+            <SystemBars />
             <OpfsCleaner>
               <DatabaseErrorBoundary>
                 <APIProvider>

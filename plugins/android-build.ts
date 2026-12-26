@@ -2,7 +2,7 @@ import type { ExpoConfig } from '@expo/config';
 
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { AndroidConfig, withAndroidManifest, withAppBuildGradle, withDangerousMod, withGradleProperties } from 'expo/config-plugins';
+import { AndroidConfig, withAndroidManifest, withAndroidStyles, withAppBuildGradle, withDangerousMod, withGradleProperties } from 'expo/config-plugins';
 
 // Gradle properties injected on every prebuild.
 // - jvmargs: prebuild/EAS builds OOM with the Gradle default heap.
@@ -119,4 +119,24 @@ export function setBackupAgent(manifest: AndroidConfig.Manifest.AndroidManifest)
   attributes['android:backupAgent'] = 'com.nejcm.spendwise.backup.GoogleBackupAgent';
   // Without this, Android expects an app with its own agent to use key-value backup and skips its files.
   attributes['android:fullBackupOnly'] = 'true';
+}
+
+/** Bar icons follow the system's day/night until JS sets them; Android 12 also re-applies these theme values when the splash screen closes. */
+export function withSystemBarDefaults(cfg: ExpoConfig): ExpoConfig {
+  return withAndroidStyles(cfg, (config) => {
+    config.modResults = setSystemBarDefaults(config.modResults);
+    return config;
+  });
+}
+
+export function setSystemBarDefaults(styles: AndroidConfig.Resources.ResourceXML) {
+  return ['android:windowLightStatusBar', 'android:windowLightNavigationBar'].reduce(
+    (xml, name) => AndroidConfig.Styles.assignStylesValue(xml, {
+      add: true,
+      parent: AndroidConfig.Styles.getAppThemeGroup(),
+      name,
+      value: '?attr/isLightTheme',
+    }),
+    styles,
+  );
 }

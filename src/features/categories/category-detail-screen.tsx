@@ -5,7 +5,7 @@ import * as React from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { HeaderButton, PageHeader } from '@/components/page-header';
 import { PeriodPill } from '@/components/period-pill';
-import { AmountText, Card, FocusAwareStatusBar, IconTile, SectionHeader, SolidButton, Text } from '@/components/ui';
+import { AmountText, Card, IconTile, SectionHeader, SolidButton, Text } from '@/components/ui';
 import { BUDGET_STATE_CLASSES, getBudgetState } from '@/components/ui/budget-state';
 import { ChevronLeft, Pencil, Plus } from '@/components/ui/icon';
 import { SkeletonRows } from '@/components/ui/skeleton';
@@ -51,7 +51,6 @@ export function CategoryDetailScreen() {
 
   return (
     <>
-      <FocusAwareStatusBar />
       <ScrollView
         className="flex-1"
         style={defaultStyles.transparentBg}

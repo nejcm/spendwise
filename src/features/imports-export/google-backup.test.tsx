@@ -27,7 +27,6 @@ jest.mock('expo-file-system', () => ({
 }));
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => null }));
 jest.mock('expo-router', () => ({ useRouter: () => ({}) }));
-jest.mock('@/components/ui/focus-aware-status-bar', () => ({ FocusAwareStatusBar: () => null }));
 
 const NAME = 'Copy my data to my Google account';
 const FLAG_PATH = `documents/${GOOGLE_BACKUP_FLAG}`;

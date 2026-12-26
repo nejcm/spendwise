@@ -6,7 +6,7 @@ import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
 import NoData from '@/components/no-data';
 import { HeaderButton, PageHeader } from '@/components/page-header';
-import { FocusAwareStatusBar, Text } from '@/components/ui';
+import { Text } from '@/components/ui';
 import { ChevronLeft, Plus } from '@/components/ui/icon';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import { getCurrentMonthRange } from '@/lib/date/helpers';
@@ -40,7 +40,6 @@ export function AccountsScreen() {
 
   return (
     <>
-      <FocusAwareStatusBar />
       <Animated.ScrollView
         ref={scrollRef}
         className="flex-1"

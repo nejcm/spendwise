@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { GOOGLE_BACKUP_FLAG } from '@/features/imports-export/google-backup';
-import { BACKUP_RULES, GRADLE_PROPERTIES, rewriteProguardFile, setBackupAgent } from './android-build';
+import { BACKUP_RULES, GRADLE_PROPERTIES, rewriteProguardFile, setBackupAgent, setSystemBarDefaults } from './android-build';
 
 jest.mock('expo-file-system', () => ({}));
 
@@ -108,5 +108,16 @@ describe('google backup agent', () => {
 
   it('checks the same file the app writes', () => {
     expect(agent).toContain(`File(filesDir, "${GOOGLE_BACKUP_FLAG}").isFile`);
+  });
+});
+
+describe('system bar defaults', () => {
+  it('ties both bars to the day/night theme', () => {
+    const styles = setSystemBarDefaults({ resources: { style: [{ $: { name: 'AppTheme', parent: 'Theme.AppCompat.DayNight.NoActionBar' }, item: [] }] } });
+
+    expect(styles.resources.style?.[0].item).toEqual([
+      expect.objectContaining({ $: { name: 'android:windowLightStatusBar' }, _: '?attr/isLightTheme' }),
+      expect.objectContaining({ $: { name: 'android:windowLightNavigationBar' }, _: '?attr/isLightTheme' }),
+    ]);
   });
 });

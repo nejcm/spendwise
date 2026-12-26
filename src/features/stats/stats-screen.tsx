@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { PeriodPill } from '@/components/period-pill';
-import { FocusAwareStatusBar, SegmentedControl, Text } from '@/components/ui';
+import { SegmentedControl, Text } from '@/components/ui';
 import { useActivityCount } from '@/features/insights/api';
 import { usePeriodRange } from '@/lib/hooks/use-current-year-month';
 import { useRefresh } from '@/lib/hooks/use-refresh';
@@ -26,7 +26,6 @@ export function StatsScreen() {
 
   return (
     <>
-      <FocusAwareStatusBar />
       <ScrollView
         className="flex-1"
         style={defaultStyles.transparentBg}

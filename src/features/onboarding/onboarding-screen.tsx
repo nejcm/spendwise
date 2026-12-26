@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { useState } from 'react';
 
-import { FocusAwareStatusBar, View } from '@/components/ui';
+import { View } from '@/components/ui';
 import { useImportBackup } from '@/features/imports-export/hooks';
 import { storage } from '@/lib/storage';
 import { setIsFirstTime } from '@/lib/store/store';
@@ -45,7 +45,6 @@ export function OnboardingScreen() {
   return (
     <OnboardingDirectionContext value={direction}>
       <View className="flex-1">
-        <FocusAwareStatusBar />
         {step === 0 && <WelcomeStep onNext={() => goTo(1)} onRestore={restore} restoring={importBackup.isPending} />}
         {step === 1 && <ProfileStep onBack={() => goTo(0)} onNext={() => goTo(2)} />}
         {step === 2 && (

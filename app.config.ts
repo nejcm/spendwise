@@ -4,7 +4,7 @@ import type { AppIconBadgeConfig } from 'app-icon-badge/types';
 /* eslint-disable perfectionist/sort-imports -- tsx/cjs must be loaded before env.ts is imported */
 import 'tsx/cjs';
 import Env from './env';
-import { withBackupRules, withGoogleBackupAgent, withGradleProps, withR8Optimization } from './plugins/android-build';
+import { withBackupRules, withGoogleBackupAgent, withGradleProps, withR8Optimization, withSystemBarDefaults } from './plugins/android-build';
 /* eslint-enable perfectionist/sort-imports */
 
 const EXPO_ACCOUNT_OWNER = 'ncncm';
@@ -29,7 +29,7 @@ const appIconBadgeConfig: AppIconBadgeConfig = {
 };
 
 export default ({ config }: ConfigContext): ExpoConfig =>
-  withGoogleBackupAgent(withBackupRules(withR8Optimization(withGradleProps({
+  withSystemBarDefaults(withGoogleBackupAgent(withBackupRules(withR8Optimization(withGradleProps({
     ...config,
     name: Env.EXPO_PUBLIC_NAME,
     description: `${Env.EXPO_PUBLIC_NAME} is a free, local-first finance app with private on-device data and optional AI features.`,
@@ -147,18 +147,11 @@ export default ({ config }: ConfigContext): ExpoConfig =>
         },
       ],
       ['app-icon-badge', appIconBadgeConfig],
-      [
-        'react-native-edge-to-edge',
-        {
-          android: {
-          // Keeps the three-button nav bar fully transparent. Without this, Android
-          // draws a contrast scrim over it and the app's own background stops showing
-          // through. (This does not relate to Stack's `navigationBarColor`, which
-          // react-native-screens implements as a no-op.)
-            enforceNavigationBarContrast: false,
-          },
-        },
-      ],
+      // Keeps the three-button nav bar fully transparent. Without this, Android
+      // draws a contrast scrim over it and the app's own background stops showing
+      // through. (This does not relate to Stack's `navigationBarColor`, which
+      // react-native-screens implements as a no-op.)
+      ['expo-navigation-bar', { enforceContrast: false }],
     ],
     extra: {
       eas: {
@@ -168,4 +161,4 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     runtimeVersion: {
       policy: 'appVersion',
     },
-  } as ExpoConfig))));
+  } as ExpoConfig)))));

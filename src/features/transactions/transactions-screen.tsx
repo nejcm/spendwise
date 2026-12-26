@@ -7,7 +7,7 @@ import * as React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { PeriodPill } from '@/components/period-pill';
-import { EmptyState, FocusAwareStatusBar, GhostButton, Text, useModalSheet } from '@/components/ui';
+import { EmptyState, GhostButton, Text, useModalSheet } from '@/components/ui';
 import { useAccounts } from '@/features/accounts/hooks';
 import { useCategories } from '@/features/categories/api';
 import { formatCurrency } from '@/features/formatting/helpers';
@@ -122,7 +122,6 @@ export function TransactionsScreen() {
 
   return (
     <View className="flex-1">
-      <FocusAwareStatusBar />
       <TransactionList
         transactions={filtered}
         isLoading={isLoading}

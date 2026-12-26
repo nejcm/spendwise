@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton, PageHeader } from '@/components/page-header';
-import { AmountText, Card, FocusAwareStatusBar, IconTile, ListRow, ScrollView, SectionHeader, Text } from '@/components/ui';
+import { AmountText, Card, IconTile, ListRow, ScrollView, SectionHeader, Text } from '@/components/ui';
 import { ChevronLeft, Plus } from '@/components/ui/icon';
 import { NAV_BAR_HEIGHT } from '@/components/ui/nav-tab-bar';
 import { SkeletonRows } from '@/components/ui/skeleton';
@@ -52,7 +52,6 @@ export function ScheduledTransactionsScreen() {
 
   return (
     <>
-      <FocusAwareStatusBar />
       <ScrollView
         className="flex-1"
         style={defaultStyles.transparentBg}

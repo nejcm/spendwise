@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
-import { FocusAwareStatusBar, getPressedStyle, IconTile, SolidButton, Text, useModalSheet } from '@/components/ui';
+import { getPressedStyle, IconTile, SolidButton, Text, useModalSheet } from '@/components/ui';
 import { GripVertical, Minus, Plus } from '@/components/ui/icon';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import { translate } from '@/lib/i18n';
@@ -33,7 +33,6 @@ export function CategoriesEditList() {
 
   return (
     <>
-      <FocusAwareStatusBar />
       <Animated.ScrollView ref={scrollRef} className="flex-1" style={defaultStyles.transparentBg}>
         <View className="px-5 pt-2 pb-6">
           <View className="h-12 flex-row items-center gap-2">

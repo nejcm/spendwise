@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { ScrollView } from 'react-native';
 import { HeaderButton, PageHeader } from '@/components/page-header';
-import { Copy, FocusAwareStatusBar, GhostButton, RepeatIcon, Text, View } from '@/components/ui';
+import { Copy, GhostButton, RepeatIcon, Text, View } from '@/components/ui';
 import { ChevronLeft, Pencil } from '@/components/ui/icon';
 import { NAV_BAR_HEIGHT } from '@/components/ui/nav-tab-bar';
 import { useRuleForTransaction } from '@/features/scheduled-transactions/hooks';
@@ -90,7 +90,6 @@ export function TransactionDetailScreen() {
   if (isEditing && transaction) {
     return (
       <View className="flex-1 bg-background">
-        <FocusAwareStatusBar />
         <Wash />
         <TransactionForm
           initialValues={transactionToFormValues(transaction)}
@@ -111,7 +110,6 @@ export function TransactionDetailScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <FocusAwareStatusBar />
       <Wash />
       <View className="px-5 pt-2">
         <PageHeader

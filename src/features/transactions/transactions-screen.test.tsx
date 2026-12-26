@@ -9,7 +9,6 @@ import { TransactionsScreen } from './transactions-screen';
 jest.mock('expo-router', () => ({ useLocalSearchParams: jest.fn(), useNavigation: () => ({ addListener: () => () => {} }) }));
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => ({}) }));
 jest.mock('@/components/period-pill', () => ({ PeriodPill: () => null }));
-jest.mock('@/components/ui/focus-aware-status-bar', () => ({ FocusAwareStatusBar: () => null }));
 jest.mock('@/features/accounts/hooks', () => ({ useAccounts: () => ({ data: [] }) }));
 jest.mock('@/features/categories/api', () => ({ useCategories: () => ({ data: [] }) }));
 jest.mock('@/lib/data/prefetch', () => ({ usePrefetchAdjacentPeriods: jest.fn() }));

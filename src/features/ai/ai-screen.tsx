@@ -9,7 +9,6 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton } from '@/components/page-header';
 import {
-  FocusAwareStatusBar,
   getPressedStyle,
   GhostButton,
   SolidButton,
@@ -407,7 +406,6 @@ export function AiScreen() {
         keyboardVerticalOffset={bottom}
         style={styles.keyboard}
       >
-        <FocusAwareStatusBar />
         <KeyboardGestureArea
           interpolator="ios"
           offset={composerGestureOffset}

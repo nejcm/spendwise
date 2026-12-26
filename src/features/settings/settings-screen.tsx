@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton, PageHeader } from '@/components/page-header';
-import { Card, FocusAwareStatusBar, Options, ScrollView, Text, useModalSheet, View } from '@/components/ui';
+import { Card, Options, ScrollView, Text, useModalSheet, View } from '@/components/ui';
 import { GhostButton } from '@/components/ui/ghost-button';
 import {
   ALargeSmall,
@@ -151,7 +151,6 @@ export function SettingsScreen() {
 
   return (
     <>
-      <FocusAwareStatusBar />
       <ScrollView className="flex-1" style={defaultStyles.transparentBg} contentContainerStyle={{ paddingBottom: NAV_BAR_HEIGHT + insets.bottom + 16 }}>
         <View pointerEvents="none" className="absolute inset-x-0 top-0 h-85 bg-linear-to-b from-wash to-background" />
         <View className="px-5 pt-2">

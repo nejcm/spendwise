@@ -3,7 +3,7 @@ import * as React from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { HeaderButton, PageHeader } from '@/components/page-header';
 import { PeriodPill } from '@/components/period-pill';
-import { FocusAwareStatusBar, SolidButton, Text } from '@/components/ui';
+import { SolidButton, Text } from '@/components/ui';
 import { ArrowLeftRight, ChevronLeft, Pencil, Plus } from '@/components/ui/icon';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import { useTransactions } from '@/features/transactions/api';
@@ -46,7 +46,6 @@ export function AccountDetailScreen() {
 
   return (
     <>
-      <FocusAwareStatusBar />
       <View className="flex-1">
         <ScrollView
           className="flex-1"

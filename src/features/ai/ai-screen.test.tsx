@@ -15,10 +15,6 @@ jest.mock('@/features/ai/components/assistant-message', () => ({
   default: jest.fn(() => null),
 }));
 
-jest.mock('@/components/ui/focus-aware-status-bar', () => ({
-  FocusAwareStatusBar: () => null,
-}));
-
 jest.mock('@/components/ui/skeleton', () => ({
   Skeleton: () => null,
 }));

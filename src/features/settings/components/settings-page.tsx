@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton, PageHeader } from '@/components/page-header';
-import { FocusAwareStatusBar, ScrollView, View } from '@/components/ui';
+import { ScrollView, View } from '@/components/ui';
 import { ChevronLeft } from '@/components/ui/icon';
 import { NAV_BAR_HEIGHT } from '@/components/ui/nav-tab-bar';
 import { translate } from '@/lib/i18n';
@@ -16,7 +16,6 @@ export function SettingsPage({ title, children }: { title: string; children: Rea
 
   return (
     <>
-      <FocusAwareStatusBar />
       <ScrollView className="flex-1" style={defaultStyles.transparentBg} contentContainerStyle={{ paddingBottom: NAV_BAR_HEIGHT + insets.bottom + 16 }}>
         <View pointerEvents="none" className="absolute inset-x-0 top-0 h-85 bg-linear-to-b from-wash to-background" />
         <View className="px-5 pt-2">

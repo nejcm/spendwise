@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton, PageHeader } from '@/components/page-header';
-import { AmountText, Card, FocusAwareStatusBar, getPressedStyle, GhostButton, IconTile, ListRow, PauseIcon, PlayIcon, SectionHeader, Text } from '@/components/ui';
+import { AmountText, Card, getPressedStyle, GhostButton, IconTile, ListRow, PauseIcon, PlayIcon, SectionHeader, Text } from '@/components/ui';
 import { ChevronLeft, Pencil } from '@/components/ui/icon';
 import { NAV_BAR_HEIGHT } from '@/components/ui/nav-tab-bar';
 import { translateCount } from '@/features/categories/helpers';
@@ -64,7 +64,6 @@ export function ScheduledTransactionDetailScreen() {
   if (isEditing && rule) {
     return (
       <View className="flex-1 bg-background">
-        <FocusAwareStatusBar />
         <Wash />
         <ScheduledTransactionForm
           hasNav
@@ -97,7 +96,6 @@ export function ScheduledTransactionDetailScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <FocusAwareStatusBar />
       <Wash />
       <View className="px-5 pt-2">
         <PageHeader

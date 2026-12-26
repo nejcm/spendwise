@@ -5,7 +5,7 @@ import * as React from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { HeaderButton } from '@/components/page-header';
 import { PeriodPill } from '@/components/period-pill';
-import { FocusAwareStatusBar, SegmentedControl, Text } from '@/components/ui';
+import { SegmentedControl, Text } from '@/components/ui';
 import { BUDGET_STATE_CLASSES, getBudgetState } from '@/components/ui/budget-state';
 import { Pencil } from '@/components/ui/icon';
 import { SkeletonGrid } from '@/components/ui/skeleton';
@@ -60,7 +60,6 @@ function CategoriesOverview() {
 
   return (
     <>
-      <FocusAwareStatusBar />
       <ScrollView
         className="flex-1"
         style={defaultStyles.transparentBg}

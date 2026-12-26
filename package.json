@@ -80,6 +80,7 @@
     "expo-linking": "57.0.8",
     "expo-local-authentication": "57.0.2",
     "expo-localization": "57.0.1",
+    "expo-navigation-bar": "57.0.3",
     "expo-notifications": "57.0.15",
     "expo-router": "57.0.17",
     "expo-secure-store": "57.0.1",
@@ -97,7 +98,6 @@
     "react-dom": "19.2.3",
     "react-i18next": "17.0.12",
     "react-native": "0.86.3",
-    "react-native-edge-to-edge": "1.8.1",
     "react-native-enriched-markdown": "0.7.4",
     "react-native-gesture-handler": "2.32.0",
     "react-native-gifted-charts": "1.4.78",
@@ -161,7 +161,6 @@
       "reactNativeDirectoryCheck": {
         "listUnknownPackages": false,
         "exclude": [
-          "react-native-edge-to-edge",
           "react-native-restart"
         ]
       }

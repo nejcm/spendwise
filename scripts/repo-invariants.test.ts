@@ -4,7 +4,7 @@ import { join } from 'node:path';
 const root = join(__dirname, '..');
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
 
-const ALLOWED_TRUST_EXCLUDES = ['semver@6.3.1', 'ua-parser-js@1.0.41', 'expo-sqlite@57.0.7'];
+const ALLOWED_TRUST_EXCLUDES = ['ua-parser-js@1.0.41', 'expo-sqlite@57.0.7'];
 const ALLOWED_DOCTOR_EXCLUDES = ['react-native-restart'];
 const ALLOWED_INSTALL_EXCLUDES = [
   'eslint-config-expo',

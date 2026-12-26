@@ -46,7 +46,7 @@ Spendwise is a free personal finance app built with Expo and React Native. It is
 
 ### Requirements
 
-- Node.js 22.22.1+ or 24+
+- Node.js 22.22.2+ or 24.15+
 - `pnpm`
 - Expo / EAS tooling as needed for device builds
 

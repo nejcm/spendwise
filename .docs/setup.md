@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 22.22.1+ or 24+
+- Node.js 22.22.2+ or 24.15+
 - `pnpm`
 - Expo tooling for local device/web development
 - EAS CLI for cloud builds

@@ -10,10 +10,12 @@ import { withBackupRules, withGoogleBackupAgent, withGradleProps, withR8Optimiza
 const EXPO_ACCOUNT_OWNER = 'ncncm';
 const EAS_PROJECT_ID = 'c19931e0-c086-4d69-9a71-c64aea5c6f5a';
 const IS_CI = process.env.CI === 'true';
+// `expo start` never builds native icons, so drawing badges there only delays the dev server.
+const IS_DEV_SERVER = process.argv[2] === 'start';
 
 const appIconBadgeConfig: AppIconBadgeConfig = {
   // Avoid CI prebuild failures from image processing in badge plugin.
-  enabled: Env.EXPO_PUBLIC_APP_ENV !== 'production' && !IS_CI,
+  enabled: Env.EXPO_PUBLIC_APP_ENV !== 'production' && !IS_CI && !IS_DEV_SERVER,
   badges: [
     {
       text: Env.EXPO_PUBLIC_APP_ENV,

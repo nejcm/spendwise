@@ -58,7 +58,9 @@ jobs:
           path: ${{ github.workspace }}
 
       - name: Gradle cache
-        uses: gradle/gradle-build-action@v2
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic # the default provider is proprietary
 
       - name: AVD cache
         uses: actions/cache@v5

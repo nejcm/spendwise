@@ -16,14 +16,9 @@ description: 'Setup  Node + PNPM + Install Dependencies'
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v6
+    - name: 📦 Setup Node + PNPM + Install Project Dependencies
+      uses: pnpm/setup@v3
       with:
-        run_install: false
-    - uses: actions/setup-node@v6
-      with:
-        node-version: 22.13.0
-        cache: pnpm
-
-    - name: 📦 Install Project Dependencies
-      run: pnpm install --frozen-lockfile
-      shell: bash
+        runtime: node@24
+        cache: true
+        require-lockfile: true

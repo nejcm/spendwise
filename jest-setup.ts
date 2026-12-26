@@ -17,6 +17,16 @@ Uniwind.updateCSSVariables('dark', {
   '--color-surface': '#9ca3af',
 });
 
+// Its connection timer outlives the tests and keeps Jest workers from exiting.
+jest.mock('@tanstack/devtools-event-client', () => ({
+  EventClient: class {
+    emit() {}
+    on() {
+      return () => {};
+    }
+  },
+}));
+
 // Mock react-native-worklets first
 jest.mock('react-native-worklets', () => ({
   __esModule: true,

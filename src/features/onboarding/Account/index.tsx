@@ -2,6 +2,7 @@ import type { TextInput } from 'react-native';
 import type { AccountType, FirstAccountData } from '@/features/accounts/types';
 import type { CurrencyKey } from '@/features/currencies';
 import * as React from 'react';
+import { z } from 'zod';
 
 import { Card, Chip, FlagCircle, FocusArea, Input, Pressable, SolidButton, Text, useModalSheet, View } from '@/components/ui';
 import { GhostButton } from '@/components/ui/ghost-button';
@@ -25,6 +26,7 @@ export default function AccountStep({ onBack, onNext }: AccountStepProps) {
   const [type, setType] = React.useState<AccountType>('checking');
   const [currency, setCurrency] = React.useState<CurrencyKey>(preferredCurrency);
   const [balance, setBalance] = React.useState('');
+  const isIconValid = !icon.trim() || z.emoji().safeParse(icon.trim()).success;
   const isBalanceValid = !balance.trim() || toNumber(balance) !== undefined;
   const setupFirstAccount = useSetupFirstAccount();
   const currencyModal = useModalSheet();
@@ -48,7 +50,7 @@ export default function AccountStep({ onBack, onNext }: AccountStepProps) {
             size="lg"
             fullWidth
             label={translate('onboarding.add_account')}
-            disabled={!name.trim() || !isBalanceValid || setupFirstAccount.isPending}
+            disabled={!name.trim() || !isIconValid || !isBalanceValid || setupFirstAccount.isPending}
             onPress={() => submit({ name: name.trim(), icon: icon.trim() || null, type, currency, opening_balance: balance.trim() || null })}
           />
           <GhostButton
@@ -81,6 +83,7 @@ export default function AccountStep({ onBack, onNext }: AccountStepProps) {
           />
         </FocusArea>
       </Card>
+      {!isIconValid && <Text className="pt-2 text-meta text-danger">{translate('common.icon_invalid')}</Text>}
 
       <View accessibilityRole="radiogroup" accessibilityLabel={translate('accounts.type')} className="flex-row flex-wrap gap-2 pt-3.5">
         {ACCOUNT_TYPES.map((value) => (

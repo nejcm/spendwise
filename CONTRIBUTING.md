@@ -9,7 +9,7 @@ Thanks for helping improve Spendwise. This project uses a **proprietary license*
 
 ## Development setup
 
-See [`.docs/setup.md`](.docs/setup.md): Node 20+, `pnpm`, `.env` from `.env.example`, and how to run `pnpm start` / `pnpm ios` / `pnpm android` / `pnpm web`.
+See [`.docs/setup.md`](.docs/setup.md): Node, `pnpm`, `.env` from `.env.example`, and how to run `pnpm start` / `pnpm ios` / `pnpm android` / `pnpm web`.
 
 ## Branch and pull requests
 

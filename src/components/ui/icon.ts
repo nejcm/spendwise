@@ -1,97 +1,92 @@
 /**
  * Lucide icons wrapped with `withUniwind` so `className` (and `colorClassName`) work on Android.
  * Import icons from here — not from `lucide-react-native` directly.
+ * Import each icon by subpath: Metro does not tree-shake, so the package root bundles every icon.
  */
 import type { LucideProps } from 'lucide-react-native';
 import type { ComponentType } from 'react';
-import {
-  ALargeSmall as LucideALargeSmall,
-  AlertTriangle as LucideAlertTriangle,
-  Archive as LucideArchive,
-  ArrowDown as LucideArrowDown,
-  ArrowDownRight as LucideArrowDownRight,
-  ArrowDownUp as LucideArrowDownUp,
-  ArrowLeftIcon as LucideArrowLeftIcon,
-  ArrowLeftRight as LucideArrowLeftRight,
-  ArrowRight as LucideArrowRight,
-  ArrowRightIcon as LucideArrowRightIcon,
-  ArrowUp as LucideArrowUp,
-  ArrowUpRight as LucideArrowUpRight,
-  Banknote as LucideBanknote,
-  Bell as LucideBell,
-  Bot as LucideBot,
-  BotIcon as LucideBotIcon,
-  BotMessageSquare as LucideBotMessageSquare,
-  Brain as LucideBrain,
-  BrainCircuit as LucideBrainCircuit,
-  Bug as LucideBug,
-  Calendar as LucideCalendar,
-  Camera as LucideCamera,
-  ChartNoAxesColumn as LucideChartNoAxesColumn,
-  Check as LucideCheck,
-  ChevronDown as LucideChevronDown,
-  ChevronLeft as LucideChevronLeft,
-  ChevronRight as LucideChevronRight,
-  ChevronUp as LucideChevronUp,
-  CircleAlert as LucideCircleAlert,
-  CircleDollarSign as LucideCircleDollarSign,
-  Copy as LucideCopy,
-  Database as LucideDatabase,
-  DatabaseBackupIcon as LucideDatabaseBackupIcon,
-  DatabaseSearch as LucideDatabaseSearch,
-  DatabaseZap as LucideDatabaseZap,
-  DecimalsArrowRight as LucideDecimalsArrowRight,
-  Download as LucideDownload,
-  EllipsisVertical as LucideEllipsisVertical,
-  Euro as LucideEuro,
-  FileText as LucideFileText,
-  FileWarning as LucideFileWarning,
-  Globe as LucideGlobe,
-  GripVertical as LucideGripVertical,
-  Heart as LucideHeart,
-  HelpCircle as LucideHelpCircle,
-  Home as LucideHome,
-  Import as LucideImport,
-  Info as LucideInfo,
-  Languages as LucideLanguages,
-  LayoutGrid as LucideLayoutGrid,
-  Lightbulb as LucideLightbulb,
-  Link as LucideLink,
-  List as LucideList,
-  ListChecks as LucideListChecks,
-  ListFilter as LucideListFilter,
-  Lock as LucideLock,
-  Minus as LucideMinus,
-  Paintbrush as LucidePaintbrush,
-  Pause as LucidePause,
-  Pencil as LucidePencil,
-  PencilOff as LucidePencilOff,
-  PieChart as LucidePieChart,
-  Play as LucidePlay,
-  Plus as LucidePlus,
-  PlusIcon as LucidePlusIcon,
-  Printer as LucidePrinter,
-  RefreshCcw as LucideRefreshCcw,
-  RepeatIcon as LucideRepeatIcon,
-  ScanLine as LucideScanLine,
-  Search as LucideSearch,
-  Settings as LucideSettings,
-  Share as LucideShare,
-  Shield as LucideShield,
-  SlidersHorizontal as LucideSlidersHorizontal,
-  Sparkle as LucideSparkle,
-  Sparkles as LucideSparkles,
-  SquarePen as LucideSquarePen,
-  Sun as LucideSun,
-  Timer as LucideTimer,
-  TrashIcon as LucideTrashIcon,
-  TrendingDown as LucideTrendingDown,
-  TrendingUp as LucideTrendingUp,
-  Upload as LucideUpload,
-  User as LucideUser,
-  UserIcon as LucideUserIcon,
-  X as LucideX,
-} from 'lucide-react-native';
+import LucideALargeSmall from 'lucide-react-native/icons/a-large-small';
+import LucideArchive from 'lucide-react-native/icons/archive';
+import LucideArrowDown from 'lucide-react-native/icons/arrow-down';
+import LucideArrowDownRight from 'lucide-react-native/icons/arrow-down-right';
+import LucideArrowDownUp from 'lucide-react-native/icons/arrow-down-up';
+import LucideArrowLeftIcon from 'lucide-react-native/icons/arrow-left';
+import LucideArrowLeftRight from 'lucide-react-native/icons/arrow-left-right';
+import LucideArrowRight from 'lucide-react-native/icons/arrow-right';
+import LucideArrowUp from 'lucide-react-native/icons/arrow-up';
+import LucideArrowUpRight from 'lucide-react-native/icons/arrow-up-right';
+import LucideBanknote from 'lucide-react-native/icons/banknote';
+import LucideBell from 'lucide-react-native/icons/bell';
+import LucideBot from 'lucide-react-native/icons/bot';
+import LucideBotMessageSquare from 'lucide-react-native/icons/bot-message-square';
+import LucideBrain from 'lucide-react-native/icons/brain';
+import LucideBrainCircuit from 'lucide-react-native/icons/brain-circuit';
+import LucideBug from 'lucide-react-native/icons/bug';
+import LucideCalendar from 'lucide-react-native/icons/calendar';
+import LucideCamera from 'lucide-react-native/icons/camera';
+import LucideChartNoAxesColumn from 'lucide-react-native/icons/chart-no-axes-column';
+import LucidePieChart from 'lucide-react-native/icons/chart-pie';
+import LucideCheck from 'lucide-react-native/icons/check';
+import LucideChevronDown from 'lucide-react-native/icons/chevron-down';
+import LucideChevronLeft from 'lucide-react-native/icons/chevron-left';
+import LucideChevronRight from 'lucide-react-native/icons/chevron-right';
+import LucideChevronUp from 'lucide-react-native/icons/chevron-up';
+import LucideCircleAlert from 'lucide-react-native/icons/circle-alert';
+import LucideCircleDollarSign from 'lucide-react-native/icons/circle-dollar-sign';
+import LucideHelpCircle from 'lucide-react-native/icons/circle-question-mark';
+import LucideCopy from 'lucide-react-native/icons/copy';
+import LucideDatabase from 'lucide-react-native/icons/database';
+import LucideDatabaseBackupIcon from 'lucide-react-native/icons/database-backup';
+import LucideDatabaseSearch from 'lucide-react-native/icons/database-search';
+import LucideDatabaseZap from 'lucide-react-native/icons/database-zap';
+import LucideDecimalsArrowRight from 'lucide-react-native/icons/decimals-arrow-right';
+import LucideDownload from 'lucide-react-native/icons/download';
+import LucideEllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
+import LucideEuro from 'lucide-react-native/icons/euro';
+import LucideFileWarning from 'lucide-react-native/icons/file-exclamation-point';
+import LucideFileText from 'lucide-react-native/icons/file-text';
+import LucideGlobe from 'lucide-react-native/icons/globe';
+import LucideGripVertical from 'lucide-react-native/icons/grip-vertical';
+import LucideHeart from 'lucide-react-native/icons/heart';
+import LucideHome from 'lucide-react-native/icons/house';
+import LucideImport from 'lucide-react-native/icons/import';
+import LucideInfo from 'lucide-react-native/icons/info';
+import LucideLanguages from 'lucide-react-native/icons/languages';
+import LucideLayoutGrid from 'lucide-react-native/icons/layout-grid';
+import LucideLightbulb from 'lucide-react-native/icons/lightbulb';
+import LucideLink from 'lucide-react-native/icons/link';
+import LucideList from 'lucide-react-native/icons/list';
+import LucideListChecks from 'lucide-react-native/icons/list-checks';
+import LucideListFilter from 'lucide-react-native/icons/list-filter';
+import LucideLock from 'lucide-react-native/icons/lock';
+import LucideMinus from 'lucide-react-native/icons/minus';
+import LucidePaintbrush from 'lucide-react-native/icons/paintbrush';
+import LucidePause from 'lucide-react-native/icons/pause';
+import LucidePencil from 'lucide-react-native/icons/pencil';
+import LucidePencilOff from 'lucide-react-native/icons/pencil-off';
+import LucidePlay from 'lucide-react-native/icons/play';
+import LucidePlus from 'lucide-react-native/icons/plus';
+import LucidePrinter from 'lucide-react-native/icons/printer';
+import LucideRefreshCcw from 'lucide-react-native/icons/refresh-ccw';
+import LucideRepeatIcon from 'lucide-react-native/icons/repeat';
+import LucideScanLine from 'lucide-react-native/icons/scan-line';
+import LucideSearch from 'lucide-react-native/icons/search';
+import LucideSettings from 'lucide-react-native/icons/settings';
+import LucideShare from 'lucide-react-native/icons/share';
+import LucideShield from 'lucide-react-native/icons/shield';
+import LucideSlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import LucideSparkle from 'lucide-react-native/icons/sparkle';
+import LucideSparkles from 'lucide-react-native/icons/sparkles';
+import LucideSquarePen from 'lucide-react-native/icons/square-pen';
+import LucideSun from 'lucide-react-native/icons/sun';
+import LucideTimer from 'lucide-react-native/icons/timer';
+import LucideTrashIcon from 'lucide-react-native/icons/trash';
+import LucideTrendingDown from 'lucide-react-native/icons/trending-down';
+import LucideTrendingUp from 'lucide-react-native/icons/trending-up';
+import LucideAlertTriangle from 'lucide-react-native/icons/triangle-alert';
+import LucideUpload from 'lucide-react-native/icons/upload';
+import LucideUser from 'lucide-react-native/icons/user';
+import LucideX from 'lucide-react-native/icons/x';
 import { createElement } from 'react';
 import { withUniwind } from 'uniwind';
 
@@ -124,12 +119,12 @@ export const ArrowDownUp = createIcon(LucideArrowDownUp);
 export const ArrowLeftIcon = createIcon(LucideArrowLeftIcon);
 export const ArrowLeftRight = createIcon(LucideArrowLeftRight);
 export const ArrowRight = createIcon(LucideArrowRight);
-export const ArrowRightIcon = createIcon(LucideArrowRightIcon);
+export const ArrowRightIcon = createIcon(LucideArrowRight);
 export const ArrowUp = createIcon(LucideArrowUp);
 export const Banknote = createIcon(LucideBanknote);
 export const Bell = createIcon(LucideBell);
 export const Bot = createIcon(LucideBot);
-export const BotIcon = createIcon(LucideBotIcon);
+export const BotIcon = createIcon(LucideBot);
 export const BotMessageSquare = createIcon(LucideBotMessageSquare);
 export const Brain = createIcon(LucideBrain);
 export const BrainCircuit = createIcon(LucideBrainCircuit);
@@ -168,7 +163,7 @@ export const PencilOff = createIcon(LucidePencilOff);
 export const PieChart = createIcon(LucidePieChart);
 export const PlayIcon = createIcon(LucidePlay);
 export const Plus = createIcon(LucidePlus);
-export const PlusIcon = createIcon(LucidePlusIcon);
+export const PlusIcon = createIcon(LucidePlus);
 export const Printer = createIcon(LucidePrinter);
 export const RefreshCcw = createIcon(LucideRefreshCcw);
 export const ScanLine = createIcon(LucideScanLine);
@@ -181,7 +176,7 @@ export const TrendingDown = createIcon(LucideTrendingDown);
 export const TrendingUp = createIcon(LucideTrendingUp);
 export const Upload = createIcon(LucideUpload);
 export const User = createIcon(LucideUser);
-export const UserIcon = createIcon(LucideUserIcon);
+export const UserIcon = createIcon(LucideUser);
 export const X = createIcon(LucideX);
 export const Settings = createIcon(LucideSettings);
 export const SlidersHorizontal = createIcon(LucideSlidersHorizontal);

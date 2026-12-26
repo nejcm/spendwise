@@ -45,5 +45,6 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^env$': '<rootDir>/env.ts',
     '^lucide-react-native$': require.resolve('lucide-react-native'),
+    '^lucide-react-native/icons/(.*)$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
   },
 };

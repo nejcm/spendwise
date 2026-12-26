@@ -113,7 +113,9 @@ function IdentityCard({ form }: { form: CategoryFormApi }) {
                 />
               )}
             />
-            <Text className="min-w-0 flex-1 text-meta text-muted-foreground">{translate('categories.tap_emoji')}</Text>
+            {schema.shape.icon.safeParse(values.icon).success
+              ? <Text className="min-w-0 flex-1 text-meta text-muted-foreground">{translate('categories.tap_emoji')}</Text>
+              : <Text className="min-w-0 flex-1 text-meta text-danger">{translate('common.icon_invalid')}</Text>}
           </View>
           <Pressable
             accessibilityRole="button"

@@ -244,6 +244,7 @@
     "expenses": "Expenses",
     "export": "Export",
     "filters": "Filters",
+    "icon_invalid": "That icon isn't an emoji. Pick one to save.",
     "import": "Import",
     "income": "Income",
     "loading": "Loading...",

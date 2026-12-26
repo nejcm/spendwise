@@ -99,8 +99,8 @@ function FieldLabel({ children }: { children: string }) {
 function IdentityCard({ form }: { form: AccountFormApi }) {
   return (
     <form.Subscribe
-      selector={(s) => s.values.color}
-      children={(color) => (
+      selector={(s) => s.values}
+      children={({ color, icon }) => (
         <Card className="flex-row items-center gap-4 p-4">
           <form.Field
             name="icon"
@@ -122,7 +122,9 @@ function IdentityCard({ form }: { form: AccountFormApi }) {
             )}
           />
           <View className="min-w-0 flex-1 gap-1">
-            <Text className="text-meta text-muted-foreground">{translate('accounts.tap_emoji')}</Text>
+            {schema.shape.icon.safeParse(icon).success
+              ? <Text className="text-meta text-muted-foreground">{translate('accounts.tap_emoji')}</Text>
+              : <Text className="text-meta text-danger">{translate('common.icon_invalid')}</Text>}
             <form.Field
               name="color"
               children={(field) => (

@@ -244,6 +244,7 @@
     "expenses": "Ausgaben",
     "export": "Exportieren",
     "filters": "Filter",
+    "icon_invalid": "Dieses Symbol ist kein Emoji. Wähle eines aus, um zu speichern.",
     "import": "Importieren",
     "income": "Einnahmen",
     "loading": "Wird geladen...",

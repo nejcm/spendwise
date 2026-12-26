@@ -76,7 +76,6 @@ export function useTransactionForm({ initialValues, onSaved, isAdjustment = fals
   const { data: accounts = [] } = useAccounts();
   const { data: categories = [] } = useCategories();
   const id = initialValues?.id;
-  const preferredCurrency = useAppStore.use.currency();
   const openTxOnCreate = useAppStore.use.openTxOnCreate();
   const createTransaction = useCreateTransaction();
   const updateTransaction = useUpdateTransaction();

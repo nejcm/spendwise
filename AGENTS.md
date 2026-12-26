@@ -3,7 +3,7 @@
 Expo + React Native personal finance app (SQLite, React Query, Uniwind, i18next en/de). Architecture: [`.docs/architecture.md`](.docs/architecture.md). Domain terms: [`CONTEXT.md`](CONTEXT.md); Today and Day are not interchangeable.
 
 - pnpm only.
-- `pnpm verify` is the gate: lint, tsc, translations, knip, Jest. Its translations lint runs `--fix`, so it can rewrite `src/translations/*.json`.
+- `pnpm verify` is the gate: lint (translations included), tsc, knip, Jest. It reports unsorted translation keys; `pnpm lint:translations` sorts them.
 - Testing and UI verification: [`.docs/testing.md`](.docs/testing.md).
 
 ## Product contracts

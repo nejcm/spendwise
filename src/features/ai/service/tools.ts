@@ -79,61 +79,55 @@ const DATE_RANGE_REQUIRED = ['start_date', 'end_date'];
 export const TOOL_DEFINITIONS_OPENAI = [
   {
     type: 'function' as const,
-    function: {
-      name: 'get_summary',
-      description: TOOL_DESCRIPTIONS.get_summary,
-      parameters: {
-        type: 'object',
-        properties: DATE_RANGE_PROPERTIES,
-        required: DATE_RANGE_REQUIRED,
-      },
+    name: 'get_summary',
+    description: TOOL_DESCRIPTIONS.get_summary,
+    parameters: {
+      type: 'object',
+      properties: DATE_RANGE_PROPERTIES,
+      required: DATE_RANGE_REQUIRED,
     },
   },
   {
     type: 'function' as const,
-    function: {
-      name: 'get_category_spending',
-      description: TOOL_DESCRIPTIONS.get_category_spending,
-      parameters: {
-        type: 'object',
-        properties: DATE_RANGE_PROPERTIES,
-        required: DATE_RANGE_REQUIRED,
-      },
+    name: 'get_category_spending',
+    description: TOOL_DESCRIPTIONS.get_category_spending,
+    parameters: {
+      type: 'object',
+      properties: DATE_RANGE_PROPERTIES,
+      required: DATE_RANGE_REQUIRED,
     },
   },
   {
     type: 'function' as const,
-    function: {
-      name: 'get_transactions',
-      description: TOOL_DESCRIPTIONS.get_transactions,
-      parameters: {
-        type: 'object',
-        properties: {
-          ...DATE_RANGE_PROPERTIES,
-          limit: {
-            type: 'integer' as const,
-            description: 'Maximum number of transactions to return (default 12, max 20)',
-          },
+    name: 'get_transactions',
+    description: TOOL_DESCRIPTIONS.get_transactions,
+    parameters: {
+      type: 'object',
+      properties: {
+        ...DATE_RANGE_PROPERTIES,
+        limit: {
+          type: 'integer' as const,
+          description: 'Maximum number of transactions to return (default 12, max 20)',
         },
-        required: DATE_RANGE_REQUIRED,
       },
+      required: DATE_RANGE_REQUIRED,
     },
   },
   {
     type: 'function' as const,
-    function: {
-      name: 'get_trends',
-      description: TOOL_DESCRIPTIONS.get_trends,
-      parameters: {
-        type: 'object',
-        properties: DATE_RANGE_PROPERTIES,
-        required: DATE_RANGE_REQUIRED,
-      },
+    name: 'get_trends',
+    description: TOOL_DESCRIPTIONS.get_trends,
+    parameters: {
+      type: 'object',
+      properties: DATE_RANGE_PROPERTIES,
+      required: DATE_RANGE_REQUIRED,
     },
   },
   ...EXTRA_TOOLS.map((tool) => ({
     type: 'function' as const,
-    function: { name: tool.name, description: tool.description, parameters: tool.schema },
+    name: tool.name,
+    description: tool.description,
+    parameters: tool.schema,
   })),
 ];
 

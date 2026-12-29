@@ -1,6 +1,6 @@
 import type { ChatMessage } from './types';
 import { showSnackbar } from '@/components/ui/snackbar';
-import { clearAppStore, setAiFeature, setOpenaiApiKey } from '@/lib/store/store';
+import { clearAppStore, setAiFeature, setAiProvider, setGeminiApiKey, setOpenaiApiKey } from '@/lib/store/store';
 import { act, renderHook } from '@/lib/test-utils';
 import { streamAskWithTools } from './service';
 import { clearAiChat, DEFAULT_AI_SCOPE, getAiScope, setAiMessages, useAiChatStore } from './store';
@@ -117,6 +117,10 @@ describe('useChat', () => {
   it.each([
     ['Chat is switched off', () => setAiFeature('chat', false)],
     ['the key is removed', () => setOpenaiApiKey(undefined)],
+    ['the provider changes', () => {
+      setGeminiApiKey('gem-key');
+      setAiProvider('gemini');
+    }],
   ])('aborts a streaming answer when %s and drops its placeholder', async (_: string, turnOff: () => void) => {
     const signal = abortableStream();
     const { result } = renderHook(() => useChat());
@@ -127,6 +131,24 @@ describe('useChat', () => {
     expect(signal().aborted).toBe(true);
     expect(result.current.isStreaming).toBe(false);
     expect(contents()).toEqual(['Old question', 'Old answer', 'New question']);
+  });
+
+  it('stores final OpenCode reasoning on the assistant message', async () => {
+    streamMock.mockImplementation(async ({ onOpenCodeReasoning }) => {
+      onOpenCodeReasoning?.('hidden reasoning');
+      return 'New answer';
+    });
+    const { result } = renderHook(() => useChat());
+
+    await act(async () => {
+      result.current.actions.send('New question');
+    });
+
+    expect(useAiChatStore.getState().messages.at(-1)).toMatchObject({
+      role: 'assistant',
+      content: 'New answer',
+      openCodeReasoning: 'hidden reasoning',
+    });
   });
 
   it('marks only the question sent in this session as just sent', () => {

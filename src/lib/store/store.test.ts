@@ -5,7 +5,7 @@ import { getLocales } from 'expo-localization';
 import * as SecureStore from 'expo-secure-store';
 import { createMMKV } from 'react-native-mmkv';
 import { storage } from '@/lib/storage';
-import { clearAppStore, getCsvMapping, saveCsvMapping, selectIsAiEnabled, selectIsAiFeatureOn, setLastPrimaryTabPath, setMonthStartDay, setOpenaiApiKey, setPeriodSelection, useAppStore } from './store';
+import { clearAppStore, getCsvMapping, saveCsvMapping, selectIsAiEnabled, selectIsAiFeatureOn, setAiProvider, setGeminiApiKey, setLastPrimaryTabPath, setMonthStartDay, setOpenaiApiKey, setOpencodeApiKey, setPeriodSelection, useAppStore } from './store';
 
 describe('app store selectors', () => {
   it('enables AI only when the active provider has a saved key', () => {
@@ -175,6 +175,24 @@ describe('aI key storage', () => {
     jest.mocked(storage.set).mockClear();
   });
 
+  it.each([
+    ['gemini', setGeminiApiKey],
+    ['opencode', setOpencodeApiKey],
+  ] as const)('stores the %s key securely and clears it independently', async (provider: 'gemini' | 'opencode', setKey: typeof setGeminiApiKey) => {
+    setOpenaiApiKey('other');
+    setAiProvider(provider);
+    expect(selectIsAiEnabled(useAppStore.getState())).toBe(false);
+    setKey('private-key');
+    expect(selectIsAiEnabled(useAppStore.getState())).toBe(true);
+    expect(lastPersisted()).not.toContain('private-key');
+    expect(SecureStore.getItem(`${provider}ApiKey`)).toBe('private-key');
+    setKey(undefined);
+    jest.mocked(storage.getString).mockReturnValue(lastPersisted());
+    await useAppStore.persist.rehydrate();
+    expect(selectIsAiEnabled(useAppStore.getState())).toBe(false);
+    expect(useAppStore.getState().openaiApiKey).toBe('other');
+  });
+
   it('keeps the key out of the persisted settings and reads it back after a restart', async () => {
     setOpenaiApiKey('sk-openai');
     const persisted = lastPersisted();
@@ -194,12 +212,12 @@ describe('aI key storage', () => {
     expect(useAppStore.getState().openaiApiKey).toBeUndefined();
   });
 
-  it('moves a key saved by an older version and strips it from the settings', async () => {
-    jest.mocked(storage.getString).mockReturnValue(JSON.stringify({ state: { currency: 'CHF', openaiApiKey: 'sk-old' }, version: 2 }));
+  it.each(['openaiApiKey', 'geminiApiKey', 'opencodeApiKey'] as const)('moves legacy %s and strips it from the settings', async (field: 'openaiApiKey' | 'geminiApiKey' | 'opencodeApiKey') => {
+    jest.mocked(storage.getString).mockReturnValue(JSON.stringify({ state: { currency: 'CHF', [field]: 'sk-old' }, version: 2 }));
     await useAppStore.persist.rehydrate();
 
-    expect(SecureStore.getItem('openaiApiKey')).toBe('sk-old');
-    expect(useAppStore.getState()).toMatchObject({ openaiApiKey: 'sk-old', currency: 'CHF' });
+    expect(SecureStore.getItem(field)).toBe('sk-old');
+    expect(useAppStore.getState()).toMatchObject({ [field]: 'sk-old', currency: 'CHF' });
     expect(lastPersisted()).not.toContain('sk-old');
   });
 
@@ -287,10 +305,10 @@ describe('aI key storage', () => {
       expect(launch().getAppState().openaiApiKey).toBeUndefined();
     });
 
-    it('ignores and clears a key left by a previous install', () => {
-      secrets.set('openaiApiKey', 'sk-previous');
-      expect(launch().getAppState().openaiApiKey).toBeUndefined();
-      expect(secrets.get('openaiApiKey')).toBe('');
+    it.each(['openaiApiKey', 'geminiApiKey', 'opencodeApiKey'] as const)('ignores and clears %s left by a previous install', (field: 'openaiApiKey' | 'geminiApiKey' | 'opencodeApiKey') => {
+      secrets.set(field, 'sk-previous');
+      expect(launch().getAppState()[field]).toBeUndefined();
+      expect(secrets.get(field)).toBe('');
     });
   });
 

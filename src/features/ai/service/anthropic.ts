@@ -1,40 +1,11 @@
-import type { ProviderChatMessage, ToolCall } from '../types';
+import type { ProviderChatMessage, ScanReceiptInput, ToolCall } from '../types';
 import { fetch as expoFetch } from 'expo/fetch';
 import { ANTHROPIC_API_URL, ANTHROPIC_MAX_TOKENS, ANTHROPIC_MODEL } from '@/config';
+import { checkResponse } from './provider-error';
 import { streamSseEventsFromResponse } from './streaming';
 import { TOOL_DEFINITIONS_ANTHROPIC } from './tools';
 
-const MAX_PROVIDER_ERROR_LENGTH = 240;
 const REFUSAL_MESSAGE = 'Anthropic declined this request';
-
-function trimErrorMessage(message: string) {
-  const trimmed = message.trim();
-  if (trimmed.length <= MAX_PROVIDER_ERROR_LENGTH) return trimmed;
-  return `${trimmed.slice(0, MAX_PROVIDER_ERROR_LENGTH)}...`;
-}
-
-async function buildAnthropicError(res: Response) {
-  const fallbackMessage = 'Failed to get response from Anthropic';
-
-  try {
-    const errorText = await res.text();
-    if (!errorText) return new Error(fallbackMessage);
-
-    try {
-      const errorJson = JSON.parse(errorText) as {
-        error?: { message?: string };
-      };
-      const providerMessage = errorJson.error?.message?.trim();
-      return new Error(providerMessage ? `Anthropic error: ${trimErrorMessage(providerMessage)}` : fallbackMessage);
-    }
-    catch {
-      return new Error(fallbackMessage);
-    }
-  }
-  catch {
-    return new Error(fallbackMessage);
-  }
-}
 
 // ─── Message Types ───
 
@@ -137,7 +108,7 @@ export async function streamAskAnthropic({
     system: systemPrompt,
     messages,
     tools: TOOL_DEFINITIONS_ANTHROPIC,
-    output_config: { effort: 'low' },
+    output_config: { effort: 'medium' },
     stream: true,
   };
 
@@ -148,9 +119,7 @@ export async function streamAskAnthropic({
     signal,
   });
 
-  if (!res.ok) {
-    throw await buildAnthropicError(res);
-  }
+  await checkResponse(res, 'Anthropic', apiKey);
 
   let fullContent = '';
   let stopReason: string | undefined;
@@ -244,21 +213,13 @@ export async function streamAskAnthropic({
 
 // ─── Receipt Scanning ───
 
-type ScanReceiptAnthropicInput = {
-  base64Image: string;
-  mimeType: 'image/jpeg' | 'image/png';
-  prompt: string;
-  schema: Record<string, unknown>;
-  apiKey: string;
-};
-
 export async function scanReceiptAnthropic({
   base64Image,
   mimeType,
   prompt,
   schema,
   apiKey,
-}: ScanReceiptAnthropicInput): Promise<string> {
+}: ScanReceiptInput): Promise<string> {
   const body = {
     model: ANTHROPIC_MODEL,
     max_tokens: ANTHROPIC_MAX_TOKENS,
@@ -283,9 +244,7 @@ export async function scanReceiptAnthropic({
     body: JSON.stringify(body),
   });
 
-  if (!res.ok) {
-    throw await buildAnthropicError(res);
-  }
+  await checkResponse(res, 'Anthropic', apiKey);
 
   const json = await res.json();
   if (json.stop_reason === 'refusal') throw new Error(REFUSAL_MESSAGE);

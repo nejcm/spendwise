@@ -1,13 +1,16 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { AiProviderType, AiScope, ChatMessage, ProviderChatMessage, ToolCall, WriteAction } from '../types';
+import type { AiProviderType, AiScope, ChatMessage, ToolCall, WriteAction } from '../types';
 
+import type { AnthropicStreamResponse } from './anthropic';
+import type { OpenAiStreamResponse } from './openai';
 import { AI_MAX_TOOL_ROUNDS } from '@/config';
 import { getAccounts } from '@/features/accounts/queries';
 import { translate } from '@/lib/i18n';
-import { selectIsAiFeatureOn, useAppStore } from '@/lib/store/store';
+import { selectAiApiKey, selectIsAiFeatureOn, useAppStore } from '@/lib/store/store';
 import { resolveScopeAccounts } from '../helpers';
+import { getOpenCodeSession } from '../store';
 import {
   appendAnthropicToolCall,
   appendAnthropicToolResult,
@@ -15,22 +18,20 @@ import {
   streamAskAnthropic,
 } from './anthropic';
 import { buildSystemPrompt } from './constants';
+import { appendGeminiResults, buildGeminiMessages, streamAskGemini } from './gemini';
 import {
   appendOpenAiToolCall,
   appendOpenAiToolResult,
   buildOpenAiMessages,
   streamAskOpenAI,
 } from './openai';
+import { appendOpenCodeResults, buildOpenCodeMessages, streamAskOpenCode } from './opencode';
 import { executeToolCall, executeWriteToolCall, getToolStatusMessage, isWriteTool } from './tool-executor';
-
-function toProviderMessages(messages: readonly ChatMessage[]): ProviderChatMessage[] {
-  return messages.map((m) => ({ role: m.role, content: m.content }));
-}
 
 // Read before every provider call so removing the key or switching chat off stops a running tool loop.
 function getChatKey(provider: AiProviderType) {
   const state = useAppStore.getState();
-  const key = provider === 'anthropic' ? state.anthropicApiKey : state.openaiApiKey;
+  const key = selectAiApiKey(state);
   if (state.aiProvider !== provider || !selectIsAiFeatureOn('chat')(state) || !key) throw new Error(translate('ai.unavailable'));
   return key;
 }
@@ -45,6 +46,7 @@ type StreamAskWithToolsInput = {
   /** Resolves true only when the user confirms the proposed write. */
   readonly confirmWrite: (action: WriteAction) => Promise<boolean>;
   readonly onToken: (token: string) => void;
+  readonly onOpenCodeReasoning?: (reasoning: string) => void;
   readonly onToolStatus?: (status: string) => void;
   readonly signal?: AbortSignal;
 };
@@ -57,119 +59,68 @@ export async function streamAskWithTools({
   confirmWrite,
   onToken,
   onToolStatus,
+  onOpenCodeReasoning,
   signal,
 }: StreamAskWithToolsInput): Promise<string> {
   const provider = useAppStore.getState().aiProvider;
   getChatKey(provider);
-  const providerMessages = toProviderMessages(messages);
   const { accounts, limited } = resolveScopeAccounts(await getAccounts(db), scope.accountIds);
   const systemPrompt = buildSystemPrompt(scope.period, limited);
   const accountIds = accounts.map((a) => a.id);
   const runTool = (call: ToolCall) => isWriteTool(call.name)
     ? executeWriteToolCall({ db, queryClient, accountIds, confirm: confirmWrite }, call.name, call.arguments)
     : executeToolCall(db, call.name, call.arguments, accountIds);
-  const providerFunction = provider === 'openai' ? streamWithToolsOpenAI : streamWithToolsAnthropic;
-  return providerFunction({ getApiKey: () => getChatKey(provider), systemPrompt, providerMessages, runTool, onToken, onToolStatus, signal });
-}
 
-type RunTool = (call: ToolCall) => Promise<string>;
+  async function runRounds<History, Result extends { type: 'tool_calls'; content: string; calls: readonly ToolCall[] }>(
+    history: History,
+    stream: (apiKey: string, history: History) => Promise<Result | { type: 'text'; content: string }>,
+    append: (history: History, result: Result, outputs: string[]) => History,
+  ) {
+    for (let round = 0; ; round++) {
+      const result = await stream(getChatKey(provider), history);
+      if (result.type === 'text' || round === AI_MAX_TOOL_ROUNDS) return result.content;
 
-// OpenAI streaming with tool loop
-async function streamWithToolsOpenAI({
-  getApiKey,
-  systemPrompt,
-  providerMessages,
-  runTool,
-  onToken,
-  onToolStatus,
-  signal,
-}: {
-  getApiKey: () => string;
-  systemPrompt: string;
-  providerMessages: readonly ProviderChatMessage[];
-  runTool: RunTool;
-  onToken: (token: string) => void;
-  onToolStatus?: (status: string) => void;
-  signal?: AbortSignal;
-}): Promise<string> {
-  let openAiMessages = buildOpenAiMessages(systemPrompt, providerMessages);
-
-  for (let round = 0; round < AI_MAX_TOOL_ROUNDS; round++) {
-    const result = await streamAskOpenAI(getApiKey(), openAiMessages, onToken, signal);
-    if (result.type === 'text') return result.content;
-
-    // Execute tool calls
-    openAiMessages = appendOpenAiToolCall(openAiMessages, result.content, result.calls);
-    openAiMessages = await executeOpenAiToolCalls(runTool, result.calls, openAiMessages, onToolStatus);
+      const outputs: string[] = [];
+      for (const call of result.calls) {
+        onToolStatus?.(getToolStatusMessage(call.name, call.arguments));
+        outputs.push(await runTool(call));
+      }
+      history = append(history, result, outputs);
+    }
   }
 
-  // Final round — stream response after tool results
-  const finalResult = await streamAskOpenAI(getApiKey(), openAiMessages, onToken, signal);
-  return finalResult.content;
-}
-
-// Anthropic streaming with tool loop
-async function streamWithToolsAnthropic({
-  getApiKey,
-  systemPrompt,
-  providerMessages,
-  runTool,
-  onToken,
-  onToolStatus,
-  signal,
-}: {
-  getApiKey: () => string;
-  systemPrompt: string;
-  providerMessages: readonly ProviderChatMessage[];
-  runTool: RunTool;
-  onToken: (token: string) => void;
-  onToolStatus?: (status: string) => void;
-  signal?: AbortSignal;
-}): Promise<string> {
-  let anthropicMessages = buildAnthropicMessages(providerMessages);
-
-  for (let round = 0; round < AI_MAX_TOOL_ROUNDS; round++) {
-    const result = await streamAskAnthropic({ apiKey: getApiKey(), systemPrompt, messages: anthropicMessages, onToken, signal });
-    if (result.type === 'text') return result.content;
-
-    // Execute tool calls
-    anthropicMessages = appendAnthropicToolCall(anthropicMessages, result.blocks);
-    anthropicMessages = await executeAnthropicToolCalls(runTool, result.calls, anthropicMessages, onToolStatus);
+  switch (provider) {
+    case 'openai':
+      return runRounds(
+        buildOpenAiMessages(systemPrompt, messages),
+        (key, history) => streamAskOpenAI(key, history, onToken, signal),
+        (history, result: Extract<OpenAiStreamResponse, { type: 'tool_calls' }>, outputs) => result.calls.reduce(
+          (items, call, i) => appendOpenAiToolResult(items, call.id, outputs[i]),
+          appendOpenAiToolCall(history, result.items),
+        ),
+      );
+    case 'anthropic':
+      return runRounds(
+        buildAnthropicMessages(messages),
+        (apiKey, history) => streamAskAnthropic({ apiKey, systemPrompt, messages: history, onToken, signal }),
+        (history, result: Extract<AnthropicStreamResponse, { type: 'tool_calls' }>, outputs) => result.calls.reduce(
+          (items, call, i) => appendAnthropicToolResult(items, call.id, outputs[i]),
+          appendAnthropicToolCall(history, result.blocks),
+        ),
+      );
+    case 'gemini':
+      return runRounds(
+        buildGeminiMessages(messages),
+        (apiKey, contents) => streamAskGemini({ apiKey, systemPrompt, contents, onToken, signal }),
+        appendGeminiResults,
+      );
+    case 'opencode': {
+      const session = getOpenCodeSession();
+      return runRounds(
+        buildOpenCodeMessages(systemPrompt, messages),
+        (apiKey, history) => streamAskOpenCode({ apiKey, session, messages: history, onToken, onOpenCodeReasoning, signal }),
+        appendOpenCodeResults,
+      );
+    }
   }
-
-  // Final round
-  const finalResult = await streamAskAnthropic({ apiKey: getApiKey(), systemPrompt, messages: anthropicMessages, onToken, signal });
-  return finalResult.content;
-}
-
-// ─── Shared tool execution helpers ───
-
-async function executeOpenAiToolCalls(
-  runTool: RunTool,
-  calls: readonly ToolCall[],
-  messages: ReturnType<typeof buildOpenAiMessages>,
-  onToolStatus?: (status: string) => void,
-) {
-  let result = messages;
-  for (const call of calls) {
-    onToolStatus?.(getToolStatusMessage(call.name, call.arguments));
-    const toolResult = await runTool(call);
-    result = appendOpenAiToolResult(result, call.id, toolResult);
-  }
-  return result;
-}
-
-async function executeAnthropicToolCalls(
-  runTool: RunTool,
-  calls: readonly ToolCall[],
-  messages: ReturnType<typeof buildAnthropicMessages>,
-  onToolStatus?: (status: string) => void,
-) {
-  let result = messages;
-  for (const call of calls) {
-    onToolStatus?.(getToolStatusMessage(call.name, call.arguments));
-    const toolResult = await runTool(call);
-    result = appendAnthropicToolResult(result, call.id, toolResult);
-  }
-  return result;
 }

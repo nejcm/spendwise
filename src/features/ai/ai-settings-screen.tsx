@@ -2,29 +2,29 @@ import type { AiProviderType } from './types';
 import type { AiFeature } from '@/lib/store/store';
 import * as React from 'react';
 import { Linking } from 'react-native';
-import { Alert, Card, GhostButton, Input, Pressable, SectionHeader, SegmentedControl, SolidButton, Text, View } from '@/components/ui';
+import { useShallow } from 'zustand/react/shallow';
+import { Alert, Card, GhostButton, Input, ListRow, Options, Pressable, SectionHeader, SolidButton, Text, useModalSheet, View } from '@/components/ui';
 import { Bot } from '@/components/ui/icon';
 import { showSnackbar } from '@/components/ui/snackbar';
 import { SettingsPage } from '@/features/settings/components/settings-page';
 import { ToggleRow } from '@/features/settings/components/toggle-row';
 import { cn } from '@/lib/cn';
 import { translate } from '@/lib/i18n';
-import { setAiFeature, setAiProvider, setAnthropicApiKey, setOpenaiApiKey, useAppStore } from '@/lib/store/store';
+import { selectAiApiKey, setAiFeature, setAiProvider, setAnthropicApiKey, setGeminiApiKey, setOpenaiApiKey, setOpencodeApiKey, useAppStore } from '@/lib/store/store';
 import { maskApiKey } from './helpers';
 
-const PROVIDERS: AiProviderType[] = ['openai', 'anthropic'];
-const API_KEYS_URL: Record<AiProviderType, string> = {
-  openai: 'https://platform.openai.com/api-keys',
-  anthropic: 'https://console.anthropic.com/settings/keys',
+const PROVIDERS = {
+  openai: { url: 'https://platform.openai.com/api-keys', placeholder: 'sk-...', setKey: setOpenaiApiKey },
+  anthropic: { url: 'https://console.anthropic.com/settings/keys', placeholder: 'sk-ant-...', setKey: setAnthropicApiKey },
+  gemini: { url: 'https://aistudio.google.com/app/apikey', placeholder: 'AIza...', setKey: setGeminiApiKey },
+  opencode: { url: 'https://opencode.ai/console', placeholder: 'oc_sk_...', setKey: setOpencodeApiKey },
 };
-const SET_KEY: Record<AiProviderType, (key: string | undefined) => void> = {
-  openai: setOpenaiApiKey,
-  anthropic: setAnthropicApiKey,
-};
+const providerIds = Object.keys(PROVIDERS) as AiProviderType[];
+const PROVIDER_SHEET_SNAP_POINTS = [352];
 
 function trySetKey(provider: AiProviderType, key: string | undefined) {
   try {
-    SET_KEY[provider](key);
+    PROVIDERS[provider].setKey(key);
     return true;
   }
   catch {
@@ -37,7 +37,9 @@ const FEATURES: AiFeature[] = ['chat', 'scan', 'insights'];
 
 export function AiSettingsScreen() {
   const provider = useAppStore.use.aiProvider();
-  const savedKey = useAppStore((s) => (provider === 'anthropic' ? s.anthropicApiKey : s.openaiApiKey))?.trim();
+  const savedKey = useAppStore(selectAiApiKey);
+  const connected = useAppStore(useShallow((s) => providerIds.filter((id) => selectAiApiKey(s, id))));
+  const sheet = useModalSheet();
   const aiFeatures = useAppStore((s) => s.aiFeatures);
   const providerName = translate(`settings.provider_${provider}`);
 
@@ -57,18 +59,33 @@ export function AiSettingsScreen() {
 
   return (
     <SettingsPage title={translate('settings.spendwise_ai')}>
-      <SegmentedControl
-        accessibilityLabel={translate('settings.ai_provider')}
-        options={PROVIDERS.map((value) => ({ value, label: translate(`settings.provider_${value}`) }))}
+      <Card className="mt-5 px-4">
+        <ListRow
+          title={translate('settings.ai_provider')}
+          trailing={<Text className="text-row text-muted-foreground">{providerName}</Text>}
+          chevron
+          onPress={() => sheet.present()}
+        />
+      </Card>
+      <Options
+        ref={sheet.ref}
+        title={translate('settings.ai_provider_choose')}
+        snapPoints={PROVIDER_SHEET_SNAP_POINTS}
+        className="px-5"
         value={provider}
-        onChange={setAiProvider}
+        options={providerIds.map((value) => ({
+          value,
+          label: translate(`settings.provider_${value}`),
+          subtext: translate(connected.includes(value) ? 'settings.ai_key_saved' : 'settings.ai_no_key'),
+        }))}
+        onSelect={({ value }) => {
+          setAiProvider(value);
+          sheet.close();
+        }}
       />
+      <KeyCard key={provider} provider={provider} providerName={providerName} savedKey={savedKey} />
 
-      <View className="mt-4">
-        <KeyCard key={provider} provider={provider} providerName={providerName} savedKey={savedKey} />
-      </View>
-
-      <SectionHeader title={translate('settings.ai_use_for')} />
+      <SectionHeader title={translate('settings.ai_use_for')} className="pt-7" titleClassName="text-row" />
       <Card className="px-4">
         {FEATURES.map((feature, index) => (
           <ToggleRow
@@ -95,10 +112,14 @@ function KeyCard({ provider, providerName, savedKey }: { provider: AiProviderTyp
   const [draft, setDraft] = React.useState('');
   const showForm = !savedKey || editing;
 
+  const closeForm = () => {
+    setDraft('');
+    setEditing(false);
+  };
+
   const save = () => {
     if (!trySetKey(provider, draft.trim())) return;
-    setEditing(false);
-    setDraft('');
+    closeForm();
     showSnackbar({ title: translate('settings.saved') });
   };
 
@@ -133,16 +154,16 @@ function KeyCard({ provider, providerName, savedKey }: { provider: AiProviderTyp
                 autoCapitalize="none"
                 autoCorrect={false}
                 secureTextEntry
-                placeholder="sk-..."
+                placeholder={PROVIDERS[provider].placeholder}
                 onSubmitEditing={draft.trim() ? save : undefined}
               />
-              <View className="flex-row items-center justify-between gap-3">
-                <Pressable accessibilityRole="link" hitSlop={8} onPress={() => Linking.openURL(API_KEYS_URL[provider])}>
+              <View className="flex-row flex-wrap items-center justify-between gap-3">
+                <Pressable accessibilityRole="link" hitSlop={8} onPress={() => Linking.openURL(PROVIDERS[provider].url)}>
                   <Text className="text-sm font-medium underline">{translate('settings.get_api_key')}</Text>
                 </Pressable>
                 <View className="flex-row gap-2">
-                  {editing && <GhostButton size="sm" label={translate('common.cancel')} onPress={() => setEditing(false)} />}
-                  <SolidButton size="sm" color="primary" label={translate('common.save')} disabled={!draft.trim()} onPress={save} />
+                  {editing && <GhostButton size="sm" label={translate('common.cancel')} onPress={closeForm} />}
+                  <SolidButton size="sm" color="primary" className="px-5" label={translate('common.save')} disabled={!draft.trim()} onPress={save} />
                 </View>
               </View>
             </>

@@ -1,19 +1,21 @@
-import type { ProviderChatMessage, StreamResponse, ToolCall } from '../types';
+import type { ProviderChatMessage, ToolCall } from '../types';
 import { fetch as expoFetch } from 'expo/fetch';
-import { OPEN_AI_API_URL, OPEN_AI_MODEL } from '@/config';
+import { OPEN_AI_API_URL, OPEN_AI_MODEL, OPEN_AI_RESPONSES_URL } from '@/config';
+import { checkResponse, providerError } from './provider-error';
 import { streamSseEventsFromResponse } from './streaming';
 import { TOOL_DEFINITIONS_OPENAI } from './tools';
 
-export type OpenAiRequestMessage
-  = { role: 'system' | 'user' | 'assistant'; content: string }
-    | { role: 'assistant'; content: string | null; tool_calls: readonly OpenAiToolCallPayload[] }
-    | { role: 'tool'; tool_call_id: string; content: string };
+/** A raw Responses API item, replayed unchanged on the next tool round (reasoning items must stay intact). */
+export type OpenAiOutputItem = { type: string; [key: string]: unknown };
 
-type OpenAiToolCallPayload = {
-  id: string;
-  type: 'function';
-  function: { name: string; arguments: string };
-};
+export type OpenAiInputItem
+  = | { role: 'system' | 'user' | 'assistant'; content: string }
+    | { type: 'function_call_output'; call_id: string; output: string }
+    | OpenAiOutputItem;
+
+export type OpenAiStreamResponse
+  = | { readonly type: 'text'; readonly content: string }
+    | { readonly type: 'tool_calls'; readonly content: string; readonly calls: readonly ToolCall[]; readonly items: readonly OpenAiOutputItem[] };
 
 function parseToolArguments(raw: string): Record<string, unknown> {
   try {
@@ -27,55 +29,50 @@ function parseToolArguments(raw: string): Record<string, unknown> {
 export function buildOpenAiMessages(
   systemPrompt: string,
   providerMessages: readonly ProviderChatMessage[],
-): OpenAiRequestMessage[] {
+): OpenAiInputItem[] {
   return [
     { role: 'system', content: systemPrompt },
-    ...providerMessages.map((m) => ({ role: m.role, content: m.content }) as OpenAiRequestMessage),
+    ...providerMessages.map((m) => ({ role: m.role, content: m.content })),
   ];
 }
 
 export function appendOpenAiToolCall(
-  messages: readonly OpenAiRequestMessage[],
-  assistantContent: string,
-  toolCalls: readonly ToolCall[],
-): OpenAiRequestMessage[] {
-  const toolCallPayloads: OpenAiToolCallPayload[] = toolCalls.map((tc) => ({
-    id: tc.id,
-    type: 'function',
-    function: { name: tc.name, arguments: JSON.stringify(tc.arguments) },
-  }));
-
-  return [
-    ...messages,
-    { role: 'assistant', content: assistantContent || null, tool_calls: toolCallPayloads },
-  ];
+  messages: readonly OpenAiInputItem[],
+  outputItems: readonly OpenAiOutputItem[],
+): OpenAiInputItem[] {
+  return [...messages, ...outputItems];
 }
 
 export function appendOpenAiToolResult(
-  messages: readonly OpenAiRequestMessage[],
+  messages: readonly OpenAiInputItem[],
   toolCallId: string,
   result: string,
-): OpenAiRequestMessage[] {
+): OpenAiInputItem[] {
   return [
     ...messages,
-    { role: 'tool', tool_call_id: toolCallId, content: result },
+    { type: 'function_call_output', call_id: toolCallId, output: result },
   ];
 }
 
 export async function streamAskOpenAI(
   apiKey: string,
-  messages: readonly OpenAiRequestMessage[],
+  messages: readonly OpenAiInputItem[],
   onToken: (token: string) => void,
   signal?: AbortSignal,
-): Promise<StreamResponse> {
+): Promise<OpenAiStreamResponse> {
+  // gpt-6-luna only supports tool calling on Chat Completions with reasoning disabled,
+  // so reasoning with tools requires the Responses API.
   const body = {
     model: OPEN_AI_MODEL,
-    messages,
+    input: messages,
     tools: TOOL_DEFINITIONS_OPENAI,
+    reasoning: { effort: 'high' },
+    store: false,
+    include: ['reasoning.encrypted_content'],
     stream: true,
   };
 
-  const res = await expoFetch(OPEN_AI_API_URL, {
+  const res = await expoFetch(OPEN_AI_RESPONSES_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -86,23 +83,19 @@ export async function streamAskOpenAI(
     signal,
   });
 
-  if (!res.ok) {
-    throw new Error('Failed to get response from OpenAI');
-  }
+  await checkResponse(res, 'OpenAI', apiKey);
 
   let fullContent = '';
-  // Accumulate tool calls across streamed deltas.
-  const toolCallAccumulator: Record<number, { id: string; name: string; args: string }> = {};
-  let hasToolCalls = false;
+  const calls: ToolCall[] = [];
+  const outputItems: OpenAiOutputItem[] = [];
 
   await streamSseEventsFromResponse(res, {
     signal,
     onEvent: async (event) => {
       const data = event.data.trim();
       if (!data) return;
-      if (data === '[DONE]') return true;
 
-      let json: unknown;
+      let json: any;
       try {
         json = JSON.parse(data);
       }
@@ -110,51 +103,41 @@ export async function streamAskOpenAI(
         return;
       }
 
-      const delta = (json as any)?.choices?.[0]?.delta;
-      if (!delta) return;
-
-      // Text content
-      const token = delta.content;
-      if (typeof token === 'string' && token) {
-        fullContent += token;
-        onToken(token);
+      const eventType = event.event ?? json?.type;
+      if (eventType === 'response.output_text.delta') {
+        const token = json?.delta;
+        if (typeof token === 'string' && token) {
+          fullContent += token;
+          onToken(token);
+        }
+        return;
       }
 
-      // Tool calls — OpenAI streams these as incremental deltas
-      const toolCallDeltas = delta.tool_calls as Array<{
-        index: number;
-        id?: string;
-        function?: { name?: string; arguments?: string };
-      }> | undefined;
-
-      if (toolCallDeltas) {
-        hasToolCalls = true;
-        for (const tc of toolCallDeltas) {
-          const existing = toolCallAccumulator[tc.index];
-          if (!existing) {
-            toolCallAccumulator[tc.index] = {
-              id: tc.id ?? '',
-              name: tc.function?.name ?? '',
-              args: tc.function?.arguments ?? '',
-            };
-          }
-          else {
-            if (tc.id) existing.id = tc.id;
-            if (tc.function?.name) existing.name += tc.function.name;
-            if (tc.function?.arguments) existing.args += tc.function.arguments;
-          }
+      if (eventType === 'response.output_item.done') {
+        const item = json?.item as OpenAiOutputItem | undefined;
+        if (!item || typeof item.type !== 'string') return;
+        outputItems.push(item);
+        if (item.type === 'function_call') {
+          calls.push({
+            id: typeof item.call_id === 'string' ? item.call_id : '',
+            name: typeof item.name === 'string' ? item.name : '',
+            arguments: parseToolArguments(typeof item.arguments === 'string' ? item.arguments : ''),
+          });
         }
+        return;
+      }
+
+      if (eventType === 'response.completed') return true;
+
+      if (eventType === 'response.failed' || eventType === 'error') {
+        const message = json?.response?.error?.message ?? json?.error?.message ?? json?.message;
+        throw providerError('OpenAI', apiKey, message);
       }
     },
   });
 
-  if (hasToolCalls) {
-    const calls: ToolCall[] = Object.values(toolCallAccumulator).map((tc) => ({
-      id: tc.id,
-      name: tc.name,
-      arguments: parseToolArguments(tc.args),
-    }));
-    return { type: 'tool_calls', content: fullContent, calls };
+  if (calls.length > 0) {
+    return { type: 'tool_calls', content: fullContent, calls, items: outputItems };
   }
 
   return { type: 'text', content: fullContent };
@@ -170,6 +153,7 @@ export async function scanReceiptOpenAI(
 ): Promise<string> {
   const body = {
     model: OPEN_AI_MODEL,
+    reasoning_effort: 'high',
     response_format: { type: 'json_object' },
     messages: [
       {
@@ -194,10 +178,7 @@ export async function scanReceiptOpenAI(
     body: JSON.stringify(body),
   });
 
-  if (!res.ok) {
-    const errorText = await res.text().catch(() => '');
-    throw new Error(`OpenAI error: ${errorText || res.status}`);
-  }
+  await checkResponse(res, 'OpenAI', apiKey);
 
   const json = await res.json();
   const content = json.choices?.[0]?.message?.content;

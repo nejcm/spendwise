@@ -5,13 +5,14 @@ import type { ScheduledTransactionFormData } from '@/features/scheduled-transact
 import type { TransactionWithCategory } from '@/features/transactions/types';
 import type { PeriodSelection } from '@/lib/store/store';
 
-export type AiProviderType = 'openai' | 'anthropic';
+export type AiProviderType = 'openai' | 'anthropic' | 'gemini' | 'opencode';
 
 export type ChatMessage = {
   readonly id: string;
   readonly role: 'user' | 'assistant';
   readonly content: string;
   readonly createdAt?: number;
+  readonly openCodeReasoning?: string;
 };
 
 /** Focus period (soft, a default for the model) and accounts (strict filter on tool data). */
@@ -83,6 +84,10 @@ export type WriteAction
     | { readonly tool: 'recategorize_transactions'; readonly transactions: readonly RecategorizedTransaction[]; readonly categoryId: string; readonly categoryName: string }
     | { readonly tool: 'create_recurring_rule'; readonly rule: ScheduledTransactionFormData; readonly amount: number; readonly accountName: string; readonly categoryName: string };
 
-export type StreamResponse
-  = { readonly type: 'text'; readonly content: string }
-    | { readonly type: 'tool_calls'; readonly content: string; readonly calls: readonly ToolCall[] };
+export type ScanReceiptInput = {
+  base64Image: string;
+  mimeType: 'image/jpeg' | 'image/png';
+  prompt: string;
+  schema: Record<string, unknown>;
+  apiKey: string;
+};

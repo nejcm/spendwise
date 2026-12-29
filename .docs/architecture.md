@@ -90,6 +90,7 @@ The codebase is feature-first: screens, components, the data trio above, `types.
 - Finance data is stored locally in SQLite
 - Preferences and lightweight persisted state are stored in MMKV
 - AI keys are stored with `expo-secure-store` and excluded from Android's backup; the database and preferences reach Google only when the user has turned on the switch in the backup settings and Android's own backup (`withBackupRules` and `withGoogleBackupAgent` in `plugins/android-build.ts`). The switch is a file that `plugins/GoogleBackupAgent.kt` checks; direct phone-to-phone transfer ignores it on Android 9 and later
-- AI requests are sent directly from the client to OpenAI or Anthropic when configured
+- AI requests are sent directly from the client to the configured provider (OpenAI, Anthropic, Google Gemini, or OpenCode)
+- OpenCode uses a session ID per chat and a separate ID for each receipt. DeepSeek requires assistant reasoning when tools are enabled. Final-turn reasoning stays with the local transcript under the same size limit and is replayed only to OpenCode. Clearing chat resets both the transcript and the session.
 - Anonymous error reports (`captureError`; no usage events are sent) go to PostHog only while the `analyticsEnabled` pref is on; exchange rates come from public rate APIs (`src/features/currencies/providers`)
 - App lock behavior is managed by the security feature and lock settings in app state

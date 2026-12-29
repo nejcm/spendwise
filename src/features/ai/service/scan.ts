@@ -4,9 +4,12 @@ import type { CurrencyKey } from '@/features/currencies';
 import * as z from 'zod';
 import { CURRENCY_VALUES } from '@/features/currencies';
 import { todayISO } from '@/features/formatting/helpers';
-import { useAppStore } from '@/lib/store/store';
+import { translate } from '@/lib/i18n';
+import { selectAiApiKey, selectIsAiFeatureOn, useAppStore } from '@/lib/store/store';
 import { scanReceiptAnthropic } from './anthropic';
+import { scanReceiptGemini } from './gemini';
 import { scanReceiptOpenAI } from './openai';
+import { scanReceiptOpenCode } from './opencode';
 
 const scannedReceiptSchema = z.object({
   /** Total amount in smallest currency unit (cents). Required — no fallback. */
@@ -92,12 +95,19 @@ export async function scanReceiptImage(
   mimeType: 'image/jpeg' | 'image/png',
   categories: Pick<Category, 'id' | 'name'>[],
 ): Promise<ScannedReceipt> {
-  const { aiProvider, anthropicApiKey, openaiApiKey, currency } = useAppStore.getState();
-  const key = aiProvider === 'anthropic' ? anthropicApiKey : openaiApiKey;
-  if (!key) throw new Error('No API key configured');
+  const state = useAppStore.getState();
+  const { aiProvider, currency } = state;
+  const apiKey = selectAiApiKey(state);
+  if (!apiKey) throw new Error('No API key configured');
+  if (!selectIsAiFeatureOn('scan')(state)) throw new Error(translate('scan.off_message'));
+
   const prompt = buildPrompt(categories, currency);
-  const raw = aiProvider === 'anthropic'
-    ? await scanReceiptAnthropic({ base64Image, mimeType, prompt, schema: RECEIPT_JSON_SCHEMA, apiKey: key })
-    : await scanReceiptOpenAI(base64Image, mimeType, prompt, key);
-  return parseScannedReceipt(raw, currency);
+  const input = { base64Image, mimeType, prompt, schema: RECEIPT_JSON_SCHEMA, apiKey };
+  const scan = {
+    openai: () => scanReceiptOpenAI(base64Image, mimeType, prompt, apiKey),
+    anthropic: () => scanReceiptAnthropic(input),
+    gemini: () => scanReceiptGemini(input),
+    opencode: () => scanReceiptOpenCode(input),
+  };
+  return parseScannedReceipt(await scan[aiProvider](), currency);
 }

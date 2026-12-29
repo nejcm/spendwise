@@ -2,6 +2,7 @@ import type { AiScope, ChatMessage } from '@/features/ai/types';
 
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { generateId } from '@/lib/sqlite/helpers';
 import { createSelectors } from '@/lib/utils';
 import { mmkvStorage } from '../../lib/storage';
 
@@ -15,12 +16,14 @@ export type AiChatState = {
   draftQuestion: string;
   lastUpdatedAt: number | null;
   scope?: AiScope;
+  openCodeSession?: string;
 };
 
-const defaultState: Pick<AiChatState, 'draftQuestion' | 'lastUpdatedAt' | 'messages'> = {
+const defaultState: AiChatState = {
   messages: [],
   draftQuestion: '',
   lastUpdatedAt: null,
+  openCodeSession: undefined,
 };
 
 function getLastUpdatedAt(messages: ChatMessage[], draftQuestion: string) {
@@ -31,25 +34,34 @@ function getLastUpdatedAt(messages: ChatMessage[], draftQuestion: string) {
 
 export function trimPersistedMessages(messages: ChatMessage[]) {
   const trimmedMessages = messages.slice(-MAX_PERSISTED_AI_MESSAGES);
-  let totalCharacters = trimmedMessages.reduce((sum, message) => sum + message.content.length, 0);
+  const length = (message: ChatMessage) => message.content.length + (message.openCodeReasoning?.length ?? 0);
+  let totalCharacters = trimmedMessages.reduce((sum, message) => sum + length(message), 0);
 
-  while (trimmedMessages.length > 1 && totalCharacters > MAX_PERSISTED_AI_CHARACTERS) {
-    const removedMessage = trimmedMessages.shift();
-    totalCharacters -= removedMessage?.content.length ?? 0;
+  // Hidden reasoning yields before visible messages so a long reply never evicts the question that prompted it.
+  const withoutReasoning = trimmedMessages.map((message) => {
+    if (totalCharacters <= MAX_PERSISTED_AI_CHARACTERS || !message.openCodeReasoning) return message;
+    totalCharacters -= message.openCodeReasoning.length;
+    return { ...message, openCodeReasoning: undefined };
+  });
+
+  while (withoutReasoning.length > 1 && totalCharacters > MAX_PERSISTED_AI_CHARACTERS) {
+    const removedMessage = withoutReasoning.shift();
+    if (removedMessage) totalCharacters -= removedMessage.content.length;
   }
 
-  if (trimmedMessages.length === 1 && totalCharacters > MAX_PERSISTED_AI_CHARACTERS) {
-    const [message] = trimmedMessages;
+  if (withoutReasoning.length === 1 && totalCharacters > MAX_PERSISTED_AI_CHARACTERS) {
+    const [message] = withoutReasoning;
 
     return [
       {
         ...message,
+        openCodeReasoning: undefined,
         content: message.content.slice(0, MAX_PERSISTED_AI_CHARACTERS),
       },
     ];
   }
 
-  return trimmedMessages;
+  return withoutReasoning;
 }
 
 function buildPersistedState(messages: ChatMessage[], draftQuestion: string) {
@@ -70,17 +82,19 @@ const _useAiChatStore = create<AiChatState>()(
     {
       name: 'ai-chat-storage',
       storage: createJSONStorage(() => mmkvStorage),
-      partialize: ({ messages, draftQuestion, lastUpdatedAt, scope }) => ({
-        messages,
-        draftQuestion,
-        lastUpdatedAt,
-        scope,
-      }),
     },
   ),
 );
 
 export const useAiChatStore = createSelectors(_useAiChatStore);
+
+export function getOpenCodeSession() {
+  const existing = _useAiChatStore.getState().openCodeSession;
+  if (existing) return existing;
+  const openCodeSession = `ses_${generateId()}`;
+  _useAiChatStore.setState({ openCodeSession });
+  return openCodeSession;
+}
 
 export function setAiDraftQuestion(draftQuestion: string) {
   return _useAiChatStore.setState((state) => ({

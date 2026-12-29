@@ -176,6 +176,7 @@ export function useChat(): UseChatReturn {
   const draftQuestion = useAiChatStore.use.draftQuestion();
   const isAiEnabled = useAppStore(selectIsAiEnabled);
   const isChatOn = useAppStore(selectIsAiFeatureOn('chat'));
+  const aiProvider = useAppStore((s) => s.aiProvider);
   const inFlightRequestRef = React.useRef(false);
   const abortControllerRef = React.useRef<AbortController | null>(null);
   const isMountedRef = React.useRef(true);
@@ -222,6 +223,10 @@ export function useChat(): UseChatReturn {
     if (!isChatOn) abortControllerRef.current?.abort();
   }, [isChatOn]);
 
+  React.useEffect(() => {
+    abortControllerRef.current?.abort();
+  }, [aiProvider]);
+
   const send = React.useCallback((presetQuestion?: string) => {
     const sourceQuestion = presetQuestion ?? draftQuestion;
     const trimmed = sourceQuestion?.trim();
@@ -263,7 +268,9 @@ export function useChat(): UseChatReturn {
 
     void (async () => {
       try {
+        let openCodeReasoning: string | undefined;
         const finalContent = await streamAskWithTools({
+          onOpenCodeReasoning: (reasoning) => { openCodeReasoning = reasoning; },
           messages: [...existingMessages, userMessage],
           db,
           queryClient,
@@ -285,7 +292,7 @@ export function useChat(): UseChatReturn {
 
         updateAiMessages((messages) => messages.map((m) => (
           m.id === assistantPlaceholder.id
-            ? { ...m, content: finalContent }
+            ? { ...m, content: finalContent, openCodeReasoning }
             : m
         )));
       }

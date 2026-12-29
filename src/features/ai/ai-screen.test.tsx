@@ -101,7 +101,7 @@ describe('ai screen', () => {
     render(<AiScreen />);
 
     expect(screen.getByText('Bring your own AI key')).toBeTruthy();
-    expect(screen.getByText(/They use your own OpenAI or Anthropic key, which stays on this phone/)).toBeTruthy();
+    expect(screen.getByText(/They use your own API key, which stays on this phone/)).toBeTruthy();
     fireEvent.press(screen.getByText('Open AI settings'));
     expect(mockRouterPush).toHaveBeenCalledWith('/settings/ai');
     expect(screen.queryByPlaceholderText(/./)).toBeNull();

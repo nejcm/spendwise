@@ -204,6 +204,8 @@ export function Options<T extends string | number>({
         key={`select-item-${item.value}`}
         label={item.label}
         selected={value === item.value}
+        accessibilityRole="button"
+        accessibilityState={{ selected: value === item.value }}
         image={item.image}
         prefix={item.prefix}
         subtext={item.subtext}

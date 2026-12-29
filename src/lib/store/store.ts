@@ -103,6 +103,8 @@ export type AppState = {
   aiProvider: AiProviderType;
   openaiApiKey: string | undefined;
   anthropicApiKey: string | undefined;
+  geminiApiKey: string | undefined;
+  opencodeApiKey: string | undefined;
   aiFeatures?: Partial<Record<AiFeature, boolean>>;
 
   // Other
@@ -176,6 +178,8 @@ function getDefaultState(): AppState {
     aiProvider: 'openai',
     openaiApiKey: undefined,
     anthropicApiKey: undefined,
+    geminiApiKey: undefined,
+    opencodeApiKey: undefined,
     aiFeatures: undefined,
 
     notifications: {
@@ -205,7 +209,7 @@ function getDefaultState(): AppState {
   };
 }
 
-const API_KEY_FIELDS = ['openaiApiKey', 'anthropicApiKey'] as const;
+const API_KEY_FIELDS = ['openaiApiKey', 'anthropicApiKey', 'geminiApiKey', 'opencodeApiKey'] as const;
 type ApiKeyField = (typeof API_KEY_FIELDS)[number];
 
 // Keys secure storage refused: they stay in the settings file and are retried on the next launch.
@@ -369,11 +373,20 @@ export function setAnthropicApiKey(anthropicApiKey: string | undefined) {
   saveApiKey('anthropicApiKey', anthropicApiKey);
 }
 
+export function setGeminiApiKey(key: string | undefined) {
+  saveApiKey('geminiApiKey', key);
+}
+
+export function setOpencodeApiKey(key: string | undefined) {
+  saveApiKey('opencodeApiKey', key);
+}
+
+export function selectAiApiKey(state: AppState, provider = state.aiProvider) {
+  return state[`${provider}ApiKey`]?.trim();
+}
+
 export function selectIsAiEnabled(state: AppState) {
-  const key = state.aiProvider === 'anthropic'
-    ? state.anthropicApiKey
-    : state.openaiApiKey;
-  return Boolean(key?.trim());
+  return Boolean(selectAiApiKey(state));
 }
 
 /** A key is saved and the feature isn't switched off in AI settings (missing = on). */

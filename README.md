@@ -28,8 +28,7 @@ Spendwise is a free personal finance app built with Expo and React Native. It is
 - Security: optional app lock using device authentication (biometrics/PIN)
 - iOS Wallet automation: open a pre-filled expense after an Apple Pay tap ([setup](#log-apple-pay-taps-with-shortcuts))
 - Optional AI:
-  - AI chat (OpenAI/Anthropic) using your own provider key stored on-device
-  - Receipt scanning with your own provider key
+  - AI chat and receipt scanning (OpenAI, Anthropic, Google Gemini, OpenCode) using your own provider key stored on-device
 
 ## Stack
 

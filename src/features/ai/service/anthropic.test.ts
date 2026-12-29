@@ -60,6 +60,15 @@ describe('streamAskAnthropic', () => {
     });
   });
 
+  it('requests claude-sonnet-5-6 with medium effort', async () => {
+    fetchMock.mockResolvedValue(sseResponse([{ type: 'message_stop' }]) as any);
+
+    await streamAskAnthropic({ ...INPUT, onToken: jest.fn() });
+
+    const requestBody = JSON.parse((fetchMock.mock.calls.at(-1)![1] as RequestInit).body as string);
+    expect(requestBody).toMatchObject({ model: 'claude-sonnet-5-6', output_config: { effort: 'medium' } });
+  });
+
   it('throws on a refusal instead of returning partial content', async () => {
     fetchMock.mockResolvedValue(sseResponse([
       { type: 'message_delta', delta: { stop_reason: 'refusal' } },

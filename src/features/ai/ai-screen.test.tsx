@@ -134,6 +134,24 @@ describe('ai screen', () => {
     expect(reset).toHaveBeenCalled();
   });
 
+  it('places the bottom filler inside the message list', () => {
+    mockChat({
+      messages: [{ id: 'user-1', role: 'user', content: 'Hi' }],
+      scroll: {
+        scrollViewRef: { current: null },
+        onContentSizeChange: jest.fn(),
+        onScrollViewLayout: jest.fn(),
+        onMessageLayout: jest.fn(),
+        shouldShowBottomFiller: true,
+        bottomFillerHeight: 240,
+      },
+    });
+
+    render(<AiScreen />);
+
+    expect(screen.getByTestId('ai-bottom-filler')).toHaveStyle({ height: 240 });
+  });
+
   it('renders live assistant content as raw text while streaming', () => {
     mockChat({
       hasKey: true,

@@ -255,7 +255,6 @@ function SuggestedPrompts({ disabled, onSend }: { disabled: boolean; onSend: (qu
 }
 
 type ChatFooterProps = {
-  bottomFillerHeight: number;
   draftQuestion: string;
   errorMessage: string | null;
   inputRef: React.Ref<NativeTextInput | null>;
@@ -264,12 +263,10 @@ type ChatFooterProps = {
   onDraftChange: (text: string) => void;
   onSend: () => void;
   onSendPrompt: (question: string) => void;
-  shouldShowBottomFiller: boolean;
   toolStatus: string | null;
 };
 
 function ChatFooter({
-  bottomFillerHeight,
   draftQuestion,
   errorMessage,
   inputRef,
@@ -278,13 +275,8 @@ function ChatFooter({
   onDraftChange,
   onSend,
   onSendPrompt,
-  shouldShowBottomFiller,
   toolStatus,
 }: ChatFooterProps) {
-  const bottomFillerStyle = React.useMemo(
-    () => ({ height: bottomFillerHeight }),
-    [bottomFillerHeight],
-  );
   const canSend = !isStreaming && !!draftQuestion.trim();
 
   return (
@@ -300,7 +292,6 @@ function ChatFooter({
           <Text className="text-meta text-negative">{errorMessage}</Text>
         </View>
       )}
-      {shouldShowBottomFiller && <View style={bottomFillerStyle} />}
       <View onLayout={onComposerLayout} className="gap-2.5 pt-2 pb-3">
         <SuggestedPrompts disabled={isStreaming} onSend={onSendPrompt} />
         <View className="mx-4 min-h-14.5 flex-row items-end gap-2 rounded-[29px] bg-card py-1.75 pr-1.75 pl-5">
@@ -429,11 +420,13 @@ export function AiScreen() {
                     onLayout={onScrollViewLayout}
                     keyboardShouldPersistTaps="handled"
                     ListEmptyComponent={Intro}
+                    ListFooterComponent={shouldShowBottomFiller
+                      ? <View testID="ai-bottom-filler" style={{ height: bottomFillerHeight }} />
+                      : null}
                     contentContainerStyle={styles.listContent}
                     style={styles.list}
                   />
                   <ChatFooter
-                    bottomFillerHeight={bottomFillerHeight}
                     draftQuestion={draftQuestion}
                     errorMessage={errorMessage}
                     inputRef={inputRef}
@@ -442,7 +435,6 @@ export function AiScreen() {
                     onDraftChange={setDraft}
                     onSend={sendDraft}
                     onSendPrompt={sendQuestion}
-                    shouldShowBottomFiller={shouldShowBottomFiller}
                     toolStatus={toolStatus}
                   />
                 </>
